@@ -87,7 +87,7 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 - **Contexto**: `orders.datetime` es `TIMESTAMP WITHOUT TIME ZONE`. `pg` lee y escribe ese tipo en la **zona horaria del proceso Node**. Verificado en WU-02 con una consulta de solo lectura: la orden 1 (`2023-07-12 12:11:20`) se lee como `12:11:20Z` con `TZ=UTC` y como `15:11:20Z` con `TZ=America/Argentina/Buenos_Aires`. A-10 exige guardar en UTC.
 - **Decisión**: la primera línea ejecutable de `apps/core-api/src/main.ts` fija `process.env.TZ = 'UTC'`. La columna se mapea como `timestamp without time zone` → `Date`.
 - **Alternativas**: parser de tipo `pg` (OID 1114) + `pg.defaults.parseInputDatesAsUTC` (dos ajustes globales de `pg`, más fáciles de olvidar); transformer de columna (TypeORM vuelve a convertir a `Date` local después del transformer en columnas `timestamp`); cambiar la columna a `timestamptz` (DDL, prohibido).
-- **Consecuencias**: + independiente de la máquina donde corre; + un solo lugar. − los logs de Nest de core-api salen en hora UTC. − los tests que toquen fechas deben correr con `TZ=UTC` (se agrega a Jest cuando aparezca el primero, WU-04).
+- **Consecuencias**: + independiente de la máquina donde corre; + un solo lugar. − los logs de Nest de core-api salen en hora UTC. − los tests que toquen fechas deben correr con `TZ=UTC`: `jest.config.ts` lo fija desde WU-04.
 
 ## ADR-015 — Errores de dominio sin depender de contracts + filtro RPC global en core-api
 
@@ -98,6 +98,18 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
   - Cualquier otro error sale como `{ code: 'INTERNAL_ERROR', message: 'Internal error' }`; el stack se loguea con `pattern` y `traceId`, nunca el payload.
 - **Alternativas**: importar contracts desde el dominio (rompe la hexagonal y la regla de ESLint); lanzar `RpcException` desde los casos de uso (acopla la aplicación al transporte); dejar el filtro para WU-07 (los errores de negocio llegarían al BFF como 500 genéricos).
 - **Consecuencias**: + el dominio sigue sin saber de transporte; + un solo lugar traduce errores; + el BFF (WU-07) recibe siempre `{ code, message, details? }`. − el nombre de cada código está escrito dos veces (dominio y contracts), con el compilador como red.
+
+## ADR-016 — Transacción de `orders.create`: `UnitOfWork` + lock SQL; sin `Money`
+
+- **Contexto**: crear una orden lee saldos y escribe en la misma transacción, con el lock del usuario (ADR-006). La tabla `users` es del módulo `users` y `orders` no puede importar su infraestructura. `02-domain-model` proponía un VO `Money`.
+- **Decisión** (WU-04, 2026-11-30):
+  - Puerto `UnitOfWork.run(work)` en `orders/application`, que entrega `{ orders: OrderRepository, users: UserLock }` ligados a la transacción. `TypeOrmUnitOfWork` usa `dataSource.transaction('READ COMMITTED', …)`; el lock es `SELECT id FROM users WHERE id = $1 FOR UPDATE` parametrizado (sin importar `UserOrmEntity`).
+  - Orden dentro de la transacción: **lock → leer órdenes → Ledger → política → insert**. Instrumento y precio se leen antes (datos de referencia, no dependen del usuario).
+  - Cancelar no toma lock: `UPDATE … WHERE id AND userid AND status IN ('NEW')` es atómico; si no actualiza, una segunda lectura distingue 404 de 409 (A-23).
+  - Sin `Money` (decisión humana): `Decimal` directo en dominio; envolverlo no agregaba reglas.
+- **Verificación**: un fake de lock por usuario hace que el test de concurrencia falle si la lectura se mueve antes del lock (probado con una mutación). En Neon, dos BUY en paralelo del usuario 4 que juntos superaban el cash quedaron uno `FILLED` y otro `REJECTED`.
+- **Alternativas**: `SERIALIZABLE` + reintentos (más código de retry, mismo resultado); `pg_advisory_xact_lock(userId)` (equivalente, sin tocar filas; válido como reemplazo); repositorio de `users` exportado por un módulo `users` (más piezas para una sola sentencia).
+- **Consecuencias**: + órdenes del mismo usuario serializadas, usuarios distintos en paralelo; + el dominio no ve transacciones. − la regla "solo NEW se cancela" se expresa también en SQL (comparte la constante `CANCELLABLE_STATUSES`).
 
 ## ADR-012 — Referencia de buenas prácticas
 

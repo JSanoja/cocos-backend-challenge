@@ -24,3 +24,7 @@ Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
 | A-18 | El costo de una LIMIT BUY a validar es `size · precioLímite` (no el `close`) | confirmado | BR-09 |
 | A-19 | El último precio ignora filas de `marketdata` con `close` NULL (hoy no hay ninguna); un instrumento sin filas válidas devuelve `lastPrice: null` | confirmado | A-04, WU-03 |
 | A-20 | `instruments.search` no recibe `userId`: el catálogo es el mismo para todos (el BFF igual exige JWT) | confirmado | WU-03 |
+| A-21 | Una MARKET sin precio de mercado se persiste `REJECTED` (`NO_MARKET_PRICE`) con `price = NULL`; si vino por monto, con `size = 0`; si vino por cantidad, con esa cantidad | confirmado | A-05, WU-04 |
+| A-22 | `size` y `amount` ≤ 2 147 483 647 (`orders.size INT`); si una orden por monto da una cantidad mayor → 400 (no se puede persistir) | confirmado | H-09, WU-04 |
+| A-23 | Cancelar no toma el lock del usuario: el `UPDATE` condicional es atómico y cancelar solo libera reservas | confirmado | ADR-016 |
+| A-24 | CASH_IN / CASH_OUT: solo `amount` entero (con `size` → 400), `type` ausente o MARKET, `instrumentId` se ignora (RFC §5.1) | confirmado | A-06, WU-04 |

@@ -5,6 +5,7 @@ import { coreApiEnvSchema } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { InstrumentsModule } from './modules/instruments/instruments.module';
+import { OrdersModule } from './modules/orders/orders.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { InstrumentsModule } from './modules/instruments/instruments.module';
     }),
     DatabaseModule,
     InstrumentsModule,
+    OrdersModule,
   ],
   controllers: [HealthController],
 })

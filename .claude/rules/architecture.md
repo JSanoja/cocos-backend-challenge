@@ -35,7 +35,7 @@ interface ──▶ libs/contracts
 - `domain` **no importa** Nest, TypeORM, `class-validator` ni `libs/contracts`. Solo TS + `decimal.js`.
 - `application` no importa TypeORM. Los puertos son interfaces + tokens de inyección.
 - `infrastructure` es la única capa que conoce TypeORM.
-- Entre módulos: solo vía `application` (puertos/casos de uso exportados), nunca `infrastructure` de otro módulo.
+- Entre módulos: solo vía `application` (puertos/casos de uso exportados), nunca `infrastructure` de otro módulo. Cada módulo publica su API en `application/index.ts` (ej. `instruments/application/index.ts`: puertos, tokens, tipos) y los demás importan **solo** de ahí.
 
 ## Módulos de core-api
 

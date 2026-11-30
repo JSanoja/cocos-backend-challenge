@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository } from 'typeorm';
+import { Brackets, In, Repository } from 'typeorm';
 import type {
   InstrumentRepository,
   InstrumentSearchPage,
@@ -59,6 +59,14 @@ export class TypeOrmInstrumentRepository implements InstrumentRepository {
   async findById(id: number): Promise<Instrument | null> {
     const row = await this.instruments.findOneBy({ id });
     return row ? toInstrument(row) : null;
+  }
+
+  async findByIds(ids: readonly number[]): Promise<Instrument[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+    const rows = await this.instruments.findBy({ id: In([...new Set(ids)]) });
+    return rows.map(toInstrument);
   }
 
   async findCashInstrument(): Promise<Instrument | null> {
