@@ -1,3 +1,5 @@
 export * from './patterns';
 export * from './errors';
+export * from './rpc';
 export * from './health';
+export * from './instruments';

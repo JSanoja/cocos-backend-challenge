@@ -14,7 +14,7 @@ El corazón del challenge: crear órdenes con todas las reglas, de forma atómic
 - [ ] `CancelOrderUseCase`: update condicional atómico; 404 ajena/inexistente, 409 no‑NEW (BR-11)
 - [ ] `ListOrdersUseCase` (opcional, Q-11)
 - [ ] Repositorio TypeORM con `SELECT ... FOR UPDATE` sobre `users` (ADR-006)
-- [ ] Errores de dominio con códigos de `libs/contracts`
+- [ ] Errores de dominio con `DomainError` (código propio mapeado a `libs/contracts` por `DomainErrorRpcFilter`, ADR-015)
 - [ ] Tests funcionales del caso de uso con fakes (lista mínima de WU-08 para orders)
 
 ## Archivos afectados

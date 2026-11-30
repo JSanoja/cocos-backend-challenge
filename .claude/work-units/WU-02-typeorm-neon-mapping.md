@@ -2,7 +2,7 @@
 
 | Estado | Depende de | Commit sugerido |
 |---|---|---|
-| in-progress | WU-01 | `feat(core-api): map existing neon tables with typeorm (read-only schema)` |
+| done | WU-01 | `feat(core-api): map existing neon tables with typeorm (read-only schema)` |
 
 ## Objetivo
 core-api conectado a Neon con entidades que mapean **exactamente** las tablas existentes, verificado contra el esquema real.
@@ -90,3 +90,8 @@ core-api conectado a Neon con entidades que mapean **exactamente** las tablas ex
 - `pg` avisa que `sslmode=require` se trata como `verify-full` (cambia en `pg` 9). Sugerencia: pasar la URL del `.env` a `sslmode=verify-full`; con eso se podría usar `rejectUnauthorized: true` (ADR-005).
 - Jest con `TZ=UTC` cuando aparezca el primer test con fechas (WU-04).
 - `GET /health` con `SELECT 1` → WU-07 (fuera de alcance).
+
+### Cierre (2026-11-30)
+- Re-verificación sobre `main` (`c0e174a`, PR #2 mergeado): `build` ✅ · `lint` ✅ 0 problemas · `test` ✅ 5 suites / 25 tests.
+- Golden rules contra `git show 340331e`: sin DDL/DML en `apps`, `libs` ni `scripts` (el DDL de `docs/proposed-indexes.sql` es propuesta, no se ejecuta); `synchronize`/`migrationsRun`/`dropSchema` solo en `false`; sin `parseFloat`/`Number()` sobre dinero; sin connection string ni `.env` versionados; `apps/bff` sin cambios.
+- Estado → `done`.
