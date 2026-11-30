@@ -14,6 +14,7 @@ core-api conectado a Neon con entidades que mapean **exactamente** las tablas ex
 - [ ] `ColumnNumericTransformer` (`string ⇄ Decimal`) en todas las columnas `numeric`
 - [ ] `TypeOrmModule.forRootAsync`: `synchronize: false`, `migrationsRun: false`, `migrations: []`, `ssl` según `DB_SSL`, pool `max: 5`, `retryAttempts`, `logging` sin parámetros sensibles
 - [ ] Test de config que falla si `synchronize` o `migrationsRun` son `true`
+- [ ] `DATABASE_URL` (`z.url()` con protocolo `postgres(ql)`) y `DB_SSL` (`z.stringbool()`) agregados a `coreApiEnvSchema` (Zod)
 - [ ] `docs/proposed-indexes.sql` (encabezado "NO EJECUTAR — propuesta") + ADR-008 actualizado
 - [ ] Recalcular los ejemplos de `03-business-rules.md` con los datos reales (consulta de solo lectura) y anotar diferencias
 

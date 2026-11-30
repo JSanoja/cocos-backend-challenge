@@ -13,10 +13,7 @@
       "Bash(git stash:*)",
       "Bash(git checkout -- :*)",
       "Bash(git clean:*)",
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Bash(cat .env*)",
-      "Bash(type .env*)"
+      "Read(./.env)"
     ],
     "allow": [
       "Bash(git status:*)",

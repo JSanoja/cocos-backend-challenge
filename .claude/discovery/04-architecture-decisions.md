@@ -73,6 +73,13 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 - **Decisión**: el endpoint responde 201 con la orden creada en cualquier estado de negocio; 4xx solo para input inválido o recurso inexistente.
 - **Consecuencias**: el cliente siempre recibe el `id` persistido; separa "no entendí tu pedido" de "el mercado lo rechazó".
 
+## ADR-013 — Node 26 LTS + NestJS 11 (CommonJS) + Zod para el entorno
+
+- **Contexto**: NestJS 12 (la última) se publica solo como ESM. Funciona en runtime vía `require(esm)`, pero Jest necesita `--experimental-vm-modules` (API experimental incluso en Node 26). Además `@nestjs/config` 12 cambió la validación a *Standard Schema*. Se probó y funcionaba, pero dependía de una API experimental.
+- **Decisión** (humana, 2026-11-29): **Node 26 LTS** (`.nvmrc`, `engines`) + **NestJS 11** (CommonJS) + `@nestjs/config` 4 + TypeScript 5.9 (la que trae Nest CLI 11). Entorno validado con **Zod 4** vía `validate: createEnvValidator(schema)` y `skipProcessEnv: true`; un único `.env`.
+- **Alternativas**: NestJS 12 + Jest con flag experimental (funcionaba; más superficie de sorpresa); NestJS 12 + Vitest (ESM nativo, pero el prompt pide Jest y los decoradores requieren plugin SWC); Joi (el prompt lo admitía; se eligió Zod por experiencia del equipo y tipos inferidos).
+- **Consecuencias**: + toolchain estable, sin flags; + la mayor cantidad de documentación/ejemplos aplica tal cual; + el BFF no puede leer variables no declaradas. − una major atrás de Nest (migrar a 12 a futuro = pasar a ESM o esperar soporte de Jest). − `overrides` de `glob`/`minimatch` para cerrar advisories de tooling de dev.
+
 ## ADR-012 — Referencia de buenas prácticas
 
 - Canal Tech Vision (Irénée Ajeneza): **pendiente** buscar repos/artículos públicos; si no se encuentran, se sigue la [documentación oficial de NestJS microservices](https://docs.nestjs.com/microservices/basics). Se citará qué se tomó.
