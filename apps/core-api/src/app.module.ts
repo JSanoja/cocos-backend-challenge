@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { InstrumentsModule } from './modules/instruments/instruments.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PortfolioModule } from './modules/portfolio/portfolio.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { OrdersModule } from './modules/orders/orders.module';
     DatabaseModule,
     InstrumentsModule,
     OrdersModule,
+    PortfolioModule,
   ],
   controllers: [HealthController],
 })

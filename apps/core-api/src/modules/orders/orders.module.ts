@@ -30,5 +30,7 @@ import { OrdersController } from './interface/orders.controller';
     { provide: UNIT_OF_WORK, useClass: TypeOrmUnitOfWork },
     { provide: CLOCK, useClass: SystemClock },
   ],
+  // Portfolio reads orders through the port (orders/application/index.ts), never the ORM.
+  exports: [ORDER_REPOSITORY],
 })
 export class OrdersModule {}
