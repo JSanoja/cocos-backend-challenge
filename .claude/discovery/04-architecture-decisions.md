@@ -1,6 +1,6 @@
 # 04 — Architecture Decision Records
 
-Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `aceptado` (2026-11-29, junto con RFC-001) salvo ADR-012 (pendiente). ADR-005 y ADR-008 se revisan en WU-02 contra el esquema real.
+Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `aceptado` (2026-11-29, junto con RFC-001) salvo ADR-012 (pendiente). ADR-005 y ADR-008 revisados en WU-02 contra el esquema real (2026-11-30).
 
 ---
 
@@ -34,7 +34,8 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 
 - **Decisión**: `url: DATABASE_URL` (con `sslmode=require`) + `ssl: { rejectUnauthorized: false }` si `DB_SSL=true`; `extra: { max: 5, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 }`; `retryAttempts`/`retryDelay` de `TypeOrmModule` para cold start.
 - **Por qué `rejectUnauthorized: false`**: Neon usa certificados públicos válidos, pero en Windows/Node el CA bundle puede variar; para el challenge priorizamos que levante. **En producción**: `rejectUnauthorized: true` + CA explícito.
-- **Pendiente WU-02**: confirmar si la URL es la *pooled* (`-pooler`) y si `SELECT ... FOR UPDATE` dentro de transacción funciona igual (sí en modo transacción).
+- **Confirmado en WU-02 (2026-11-30)**: la URL es la **pooled** (`-pooler`, PgBouncer en modo transacción) con `sslmode=require`; Postgres 18.7, `TimeZone = GMT`. `SELECT ... FOR UPDATE` funciona igual porque el lock vive dentro de la transacción explícita, que PgBouncer mantiene en una sola conexión. Consecuencias para WU-04: todo lo que dependa de la sesión (lock, `SET`) va **dentro** de la transacción; nada de `SET` de sesión ni advisory locks de sesión (`pg_advisory_xact_lock` sí sirve).
+- **Driver**: `typeorm` 1.1 + `@nestjs/typeorm` **11.0.3** (la 12 es solo ESM, ver ADR-013; la 11.0.3 acepta `typeorm ^1`). `pg` 8.23 avisa que `sslmode=require` se trata como `verify-full`; como Neon tiene certificados públicos válidos, no cambia nada hoy (follow-up: pasar la URL a `sslmode=verify-full`).
 
 ## ADR-006 — Concurrencia: lock pesimista por usuario
 
@@ -54,7 +55,8 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
   - `orders (userid, status)`, `orders (userid, instrumentid)`, `marketdata (instrumentid, date DESC)`,
   - `pg_trgm` + GIN sobre `instruments (ticker, name)` para `ILIKE '%q%'`.
   - Opcional: columna `rejection_reason`, `CHECK` sobre enums.
-- **Consecuencias**: performance aceptable con el volumen actual; documentado qué mejoraría.
+- **Confirmado en WU-02**: la base solo tiene las 4 PK (`*_pkey`) y las FK `orders.userid → users`, `orders.instrumentid → instruments`, `marketdata.instrumentid → instruments` (Postgres **no** indexa las FK). Sin `UNIQUE`, sin `CHECK`, todas las columnas no-PK son nullable. Volumen: 4 users, 66 instruments, 11 orders, 126 marketdata.
+- **Consecuencias**: performance aceptable con el volumen actual (seq scan sobre decenas de filas); documentado qué mejoraría y por qué en [docs/proposed-indexes.sql](../../docs/proposed-indexes.sql). Como no hay `CHECK`, los enums se validan al mapear ORM → dominio.
 
 ## ADR-009 — Aritmética decimal con `decimal.js`
 
@@ -79,6 +81,13 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 - **Decisión** (humana, 2026-11-29): **Node 26 LTS** (`.nvmrc`, `engines`) + **NestJS 11** (CommonJS) + `@nestjs/config` 4 + TypeScript 5.9 (la que trae Nest CLI 11). Entorno validado con **Zod 4** vía `validate: createEnvValidator(schema)` y `skipProcessEnv: true`; un único `.env`.
 - **Alternativas**: NestJS 12 + Jest con flag experimental (funcionaba; más superficie de sorpresa); NestJS 12 + Vitest (ESM nativo, pero el prompt pide Jest y los decoradores requieren plugin SWC); Joi (el prompt lo admitía; se eligió Zod por experiencia del equipo y tipos inferidos).
 - **Consecuencias**: + toolchain estable, sin flags; + la mayor cantidad de documentación/ejemplos aplica tal cual; + el BFF no puede leer variables no declaradas. − una major atrás de Nest (migrar a 12 a futuro = pasar a ESM o esperar soporte de Jest). − `overrides` de `glob`/`minimatch` para cerrar advisories de tooling de dev.
+
+## ADR-014 — `orders.datetime` en UTC fijando `TZ=UTC` en core-api
+
+- **Contexto**: `orders.datetime` es `TIMESTAMP WITHOUT TIME ZONE`. `pg` lee y escribe ese tipo en la **zona horaria del proceso Node**. Verificado en WU-02 con una consulta de solo lectura: la orden 1 (`2023-07-12 12:11:20`) se lee como `12:11:20Z` con `TZ=UTC` y como `15:11:20Z` con `TZ=America/Argentina/Buenos_Aires`. A-10 exige guardar en UTC.
+- **Decisión**: la primera línea ejecutable de `apps/core-api/src/main.ts` fija `process.env.TZ = 'UTC'`. La columna se mapea como `timestamp without time zone` → `Date`.
+- **Alternativas**: parser de tipo `pg` (OID 1114) + `pg.defaults.parseInputDatesAsUTC` (dos ajustes globales de `pg`, más fáciles de olvidar); transformer de columna (TypeORM vuelve a convertir a `Date` local después del transformer en columnas `timestamp`); cambiar la columna a `timestamptz` (DDL, prohibido).
+- **Consecuencias**: + independiente de la máquina donde corre; + un solo lugar. − los logs de Nest de core-api salen en hora UTC. − los tests que toquen fechas deben correr con `TZ=UTC` (se agrega a Jest cuando aparezca el primero, WU-04).
 
 ## ADR-012 — Referencia de buenas prácticas
 

@@ -1,6 +1,6 @@
 # 01 — Análisis del enunciado
 
-Fuentes: [challenge.md](../../challenge.md), [docs/reference/database.sql](../../docs/reference/database.sql) (repo público `cocoscap/cocos-challenge`). El esquema real de Neon **todavía no fue inspeccionado** (WU-02).
+Fuentes: [challenge.md](../../challenge.md), [docs/reference/database.sql](../../docs/reference/database.sql) (repo público `cocoscap/cocos-challenge`). El esquema real de Neon se inspeccionó en WU-02 (2026-11-30): ver [Esquema real vs database.sql](#esquema-real-vs-databasesql).
 
 ## Requisitos explícitos
 
@@ -33,7 +33,7 @@ Fuentes: [challenge.md](../../challenge.md), [docs/reference/database.sql](../..
 - I-05: El `datetime` de la orden lo pone el servidor.
 - I-06: Una orden `CANCELLED`/`REJECTED`/`NEW` no afecta posiciones.
 
-## Hallazgos en `database.sql` (a confirmar contra Neon)
+## Hallazgos en `database.sql` (confirmados contra Neon en WU-02)
 
 | # | Hallazgo | Impacto |
 |---|---|---|
@@ -50,6 +50,35 @@ Fuentes: [challenge.md](../../challenge.md), [docs/reference/database.sql](../..
 | H-11 | `orders` no tiene columna de motivo de rechazo | `rejectionReason` solo en respuesta (A-08) |
 | H-12 | Sin índices más allá de PKs | Propuesta en `docs/proposed-indexes.sql` (ADR-008) |
 | H-13 | `datetime TIMESTAMP` sin zona | Se guarda en UTC (A-10) |
+
+## Esquema real vs database.sql
+
+Inspección de solo lectura del 2026-11-30 con `npm run db:inspect` ([scripts/inspect-schema.ts](../../scripts/inspect-schema.ts)): transacción `READ ONLY` + `ROLLBACK`, sin URL ni emails en la salida. **Resultado: el esquema y los datos de Neon coinciden con `database.sql`.**
+
+| Aspecto | Neon (real) | ¿Igual a `database.sql`? |
+|---|---|---|
+| Tablas en `public` | `users`, `instruments`, `orders`, `marketdata` (ninguna más) | ✅ |
+| Nombres de columna | en minúscula: `accountnumber`, `instrumentid`, `userid`, `previousclose` (H-01, A-16) | ✅ |
+| Tipos | `integer`, `varchar(10/20/255)`, `numeric(10,2)`, `date` (`marketdata.date`), `timestamp without time zone` (`orders.datetime`) | ✅ |
+| Nullability | todas las columnas no-PK son nullable, sin defaults salvo los `serial` | ✅ |
+| Constraints | 4 PK + FK `orders.userid`, `orders.instrumentid`, `marketdata.instrumentid`; sin `UNIQUE`, sin `CHECK` | ✅ |
+| Índices | solo los `*_pkey` (H-12) | ✅ |
+| Conteos | users 4 · instruments 66 (65 `ACCIONES`, 1 `MONEDA`) · orders 11 · marketdata 126 | ✅ |
+| Valores de enums | `orders.side` BUY/SELL/CASH_IN/CASH_OUT · `type` MARKET/LIMIT · `status` NEW/FILLED/REJECTED/CANCELLED · `instruments.type` ACCIONES/MONEDA | ✅ |
+| marketdata | 63 filas el 2023-07-13 y 63 el 2023-07-14, sin duplicados por `(instrumentid, date)` (H-03) | ✅ |
+| Sin marketdata | 3 PGR, 10 IRCP, 66 ARS (H-04) | ✅ |
+| `open/high/low` NULL | filas 1 (instr. 12) y 61 (instr. 53), con `close` válido (H-05) | ✅ |
+| Posición ≤ 0 | solo usuario 1, BMA (31) = −10 (H-06) | ✅ |
+| LIMIT FILLED | solo la orden 9 (BMA 20 @ 1540) (H-07); ninguna orden con `price` NULL | ✅ |
+| Servidor | Postgres 18.7, `TimeZone = GMT`, endpoint **pooled** (ADR-005) | n/a |
+
+Hallazgos nuevos:
+
+| # | Hallazgo | Impacto |
+|---|---|---|
+| H-14 | Las 11 órdenes son del **usuario 1**; los usuarios 2, 3 y 4 no tienen órdenes (portfolio vacío, cash 0) | Buenos casos para Postman: un usuario sin fondos ve `REJECTED` en cualquier BUY o CASH_OUT |
+| H-15 | `pg` lee/escribe `timestamp without time zone` en la zona del proceso Node (verificado: misma fila 12:11Z con `TZ=UTC` vs 15:11Z con `TZ=America/Argentina/Buenos_Aires`) | core-api fija `TZ=UTC` (ADR-014, A-10) |
+| H-16 | La URL usa el endpoint pooled de Neon (PgBouncer, modo transacción) | Lock y todo lo de sesión dentro de la transacción (ADR-005, ADR-006) |
 
 ## Contradicciones prompt ↔ enunciado
 

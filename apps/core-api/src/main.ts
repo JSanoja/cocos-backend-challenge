@@ -4,6 +4,10 @@ import { NestFactory } from '@nestjs/core';
 import { AsyncMicroserviceOptions, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
 
+// `orders.datetime` is TIMESTAMP WITHOUT TIME ZONE and `pg` reads/writes it in the
+// process timezone. Pinning UTC makes it independent of the host (A-10, ADR-014).
+process.env.TZ = 'UTC';
+
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.createMicroservice<AsyncMicroserviceOptions>(AppModule, {
     inject: [ConfigService],

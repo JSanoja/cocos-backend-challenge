@@ -8,7 +8,7 @@ Una **work unit (WU)** es la unidad mínima de trabajo que se puede verificar y 
 |---|---|---|
 | [WU-00](WU-00-discovery.md) | Discovery + RFC | done |
 | [WU-01](WU-01-monorepo-setup.md) | Monorepo setup | done |
-| [WU-02](WU-02-typeorm-neon-mapping.md) | TypeORM + Neon + inspección de esquema | todo |
+| [WU-02](WU-02-typeorm-neon-mapping.md) | TypeORM + Neon + inspección de esquema | in-progress |
 | [WU-03](WU-03-core-api-instruments.md) | core-api: instruments | todo |
 | [WU-04](WU-04-core-api-orders.md) | core-api: orders | todo |
 | [WU-05](WU-05-core-api-portfolio.md) | core-api: portfolio | todo |

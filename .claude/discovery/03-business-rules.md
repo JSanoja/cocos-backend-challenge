@@ -1,6 +1,6 @@
 # 03 — Reglas de negocio (con ejemplos numéricos)
 
-Todos los ejemplos usan la semilla de `database.sql`, **usuario 1 (`emiliano@test.com`, cuenta 10001)**, con último precio = `marketdata` del 2023-07-14. Hay que volver a calcularlos contra Neon en WU-02/WU-05.
+Todos los ejemplos usan la semilla de `database.sql`, **usuario 1 (`emiliano@test.com`, cuenta 10001)**, con último precio = `marketdata` del 2023-07-14. **Recalculados contra Neon en WU-02 (2026-11-30)** con `npm run db:inspect` (solo lectura): las 11 órdenes del usuario 1 y los `close`/`previousclose` del 2023-07-14 de PAMP, METR, BMA y LOMA son idénticos a la semilla, así que **ningún número cambia**. Se verificaron BR-01 (cash neto 753 000), BR-02 (reservado 125 500), BR-03 (PAMP 40, METR 500, BMA −10), BR-05 (closes 925.85 / 229.50, prevCloses 921.80 / 232.00) y BR-08/BR-09 (PAMP 925.85, METR 229.50). WU-05 los vuelve a chequear de punta a punta con el endpoint.
 
 ## BR-01 — Cash neto
 
