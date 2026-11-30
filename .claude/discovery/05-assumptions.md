@@ -13,12 +13,12 @@ Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
 | A-07 | `price` admite hasta 2 decimales y ≤ 99 999 999.99 (`NUMERIC(10,2)`) | confirmado | H-10 |
 | A-08 | El motivo de rechazo se devuelve en la respuesta pero no se persiste (no hay columna, no hacemos DDL) | confirmado | H-11 |
 | A-09 | Orden por monto: `size = floor(amount / price)`; `size = 0` → REJECTED con `size = 0` persistido | confirmado | Q-09, BR-08 |
-| A-10 | `orders.datetime` lo asigna el servidor en UTC | confirmado | H-13 |
+| A-10 | `orders.datetime` lo asigna el servidor en UTC (core-api corre con `TZ=UTC`) | confirmado | H-13, H-15, ADR-014 |
 | A-11 | La búsqueda excluye instrumentos `MONEDA` y exige al menos un criterio | confirmado | Q-05, Q-06 |
 | A-12 | Montos y porcentajes se devuelven como string con 2 decimales | confirmado | Q-07 |
 | A-13 | Cancelar una orden ajena responde 404; cancelar una propia no‑NEW responde 409 | confirmado | Q-10 |
 | A-14 | No hay motor de matching: una LIMIT `NEW` nunca pasa a `FILLED` por nuestra API | confirmado | RFC §3 |
 | A-15 | Las LIMIT `FILLED` existentes en la base (semilla) se tratan como cualquier FILLED | confirmado | H-07 |
-| A-16 | Los nombres de columna reales son los de `database.sql` en minúscula; se confirma en WU-02 | confirmado | H-01 |
+| A-16 | Los nombres de columna reales son los de `database.sql` en minúscula — **verificado contra Neon en WU-02** | confirmado | H-01, 01 § Esquema real |
 | A-17 | `/auth/token` sin password es solo para demo | confirmado | ADR-007 |
 | A-18 | El costo de una LIMIT BUY a validar es `size · precioLímite` (no el `close`) | confirmado | BR-09 |
