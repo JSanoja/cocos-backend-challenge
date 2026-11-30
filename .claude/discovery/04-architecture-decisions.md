@@ -89,6 +89,16 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 - **Alternativas**: parser de tipo `pg` (OID 1114) + `pg.defaults.parseInputDatesAsUTC` (dos ajustes globales de `pg`, más fáciles de olvidar); transformer de columna (TypeORM vuelve a convertir a `Date` local después del transformer en columnas `timestamp`); cambiar la columna a `timestamptz` (DDL, prohibido).
 - **Consecuencias**: + independiente de la máquina donde corre; + un solo lugar. − los logs de Nest de core-api salen en hora UTC. − los tests que toquen fechas deben correr con `TZ=UTC` (se agrega a Jest cuando aparezca el primero, WU-04).
 
+## ADR-015 — Errores de dominio sin depender de contracts + filtro RPC global en core-api
+
+- **Contexto**: las reglas pedían a la vez que los errores de dominio usen los códigos de `libs/contracts` y que `domain/` no importe `libs/contracts` (ESLint lo bloquea). Además, si core-api lanza algo que no es `RpcException`, Nest responde `{ status: 'error', message: 'Internal server error' }` y el código se pierde (verificado en `BaseRpcExceptionFilter`).
+- **Decisión** (humana, 2026-11-30, WU-03):
+  - `DomainError(code, message, details?)` en `core-api/src/shared/domain`, con `DomainErrorCode` declarado en el dominio y con los mismos nombres que contracts.
+  - `DomainErrorRpcFilter` global (capa `interface`, `main.ts`) traduce con `DOMAIN_TO_CONTRACT_CODE: Record<DomainErrorCode, ErrorCode>`: total y tipado, así un código de dominio sin contraparte no compila.
+  - Cualquier otro error sale como `{ code: 'INTERNAL_ERROR', message: 'Internal error' }`; el stack se loguea con `pattern` y `traceId`, nunca el payload.
+- **Alternativas**: importar contracts desde el dominio (rompe la hexagonal y la regla de ESLint); lanzar `RpcException` desde los casos de uso (acopla la aplicación al transporte); dejar el filtro para WU-07 (los errores de negocio llegarían al BFF como 500 genéricos).
+- **Consecuencias**: + el dominio sigue sin saber de transporte; + un solo lugar traduce errores; + el BFF (WU-07) recibe siempre `{ code, message, details? }`. − el nombre de cada código está escrito dos veces (dominio y contracts), con el compilador como red.
+
 ## ADR-012 — Referencia de buenas prácticas
 
 - Canal Tech Vision (Irénée Ajeneza): **pendiente** buscar repos/artículos públicos; si no se encuentran, se sigue la [documentación oficial de NestJS microservices](https://docs.nestjs.com/microservices/basics). Se citará qué se tomó.

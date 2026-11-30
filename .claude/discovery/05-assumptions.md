@@ -22,3 +22,5 @@ Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
 | A-16 | Los nombres de columna reales son los de `database.sql` en minúscula — **verificado contra Neon en WU-02** | confirmado | H-01, 01 § Esquema real |
 | A-17 | `/auth/token` sin password es solo para demo | confirmado | ADR-007 |
 | A-18 | El costo de una LIMIT BUY a validar es `size · precioLímite` (no el `close`) | confirmado | BR-09 |
+| A-19 | El último precio ignora filas de `marketdata` con `close` NULL (hoy no hay ninguna); un instrumento sin filas válidas devuelve `lastPrice: null` | confirmado | A-04, WU-03 |
+| A-20 | `instruments.search` no recibe `userId`: el catálogo es el mismo para todos (el BFF igual exige JWT) | confirmado | WU-03 |

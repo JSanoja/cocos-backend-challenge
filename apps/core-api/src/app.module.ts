@@ -4,6 +4,7 @@ import { BASE_CONFIG_OPTIONS, createEnvValidator } from '@app/common';
 import { coreApiEnvSchema } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
+import { InstrumentsModule } from './modules/instruments/instruments.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { HealthController } from './health/health.controller';
       validate: createEnvValidator(coreApiEnvSchema),
     }),
     DatabaseModule,
+    InstrumentsModule,
   ],
   controllers: [HealthController],
 })

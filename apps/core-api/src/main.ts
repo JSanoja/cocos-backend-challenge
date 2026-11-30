@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AsyncMicroserviceOptions, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
+import { DomainErrorRpcFilter } from './shared/interface/domain-error-rpc.filter';
 
 // `orders.datetime` is TIMESTAMP WITHOUT TIME ZONE and `pg` reads/writes it in the
 // process timezone. Pinning UTC makes it independent of the host (A-10, ADR-014).
@@ -20,6 +21,7 @@ async function bootstrap(): Promise<void> {
     }),
   });
 
+  app.useGlobalFilters(new DomainErrorRpcFilter());
   app.enableShutdownHooks();
   await app.listen();
 

@@ -15,7 +15,7 @@ Ejemplo: módulo `foo` con el pattern `foo.get`.
 - Exportar todo desde `libs/contracts/src/index.ts`.
 
 ## 2. Dominio (`apps/core-api/src/modules/foo/domain/`)
-- Entidades/VOs y reglas puras. Solo TS + `decimal.js`. Errores de dominio extienden `DomainError` con un código de `libs/contracts`.
+- Entidades/VOs y reglas puras. Solo TS + `decimal.js`. Errores de dominio: `new DomainError(code, message, details?)` de `shared/domain/domain-error.ts`, con un `DomainErrorCode` propio (domain no importa contracts). Si hace falta un código nuevo: agregarlo a `DomainErrorCode`, a `ERROR_CODES` de contracts y a `DOMAIN_TO_CONTRACT_CODE` del filtro RPC (ADR-015).
 
 ## 3. Aplicación (`.../foo/application/`)
 - Puerto: `export interface FooRepository { ... }` + `export const FOO_REPOSITORY = Symbol('FOO_REPOSITORY');`
