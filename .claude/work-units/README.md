@@ -11,7 +11,7 @@ Una **work unit (WU)** es la unidad mínima de trabajo que se puede verificar y 
 | [WU-02](WU-02-typeorm-neon-mapping.md) | TypeORM + Neon + inspección de esquema | done |
 | [WU-03](WU-03-core-api-instruments.md) | core-api: instruments | done |
 | [WU-04](WU-04-core-api-orders.md) | core-api: orders | done |
-| [WU-05](WU-05-core-api-portfolio.md) | core-api: portfolio | todo |
+| [WU-05](WU-05-core-api-portfolio.md) | core-api: portfolio | done |
 | [WU-06](WU-06-bff-auth-jwt.md) | BFF: auth JWT | todo |
 | [WU-07](WU-07-bff-endpoints.md) | BFF: endpoints | todo |
 | [WU-08](WU-08-functional-tests.md) | Tests funcionales (cierre de cobertura) | todo |
