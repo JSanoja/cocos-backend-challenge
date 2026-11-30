@@ -114,7 +114,7 @@ Reglas de forma (400): exactamente uno de `size`/`amount`; valores > 0; `size` e
 
 - JWT HS256 (`JWT_SECRET`, `JWT_EXPIRES_IN`), guard global, `@Public()` en `/auth/token` y `/health`.
 - `userId` siempre desde `sub`. `/auth/token` sin password es **atajo de demo** (ADR-007); en producción: IdP (OIDC) o password + hash + rate limit.
-- Config validada con Joi al arrancar; `DATABASE_URL` solo la lee core-api.
+- Config validada con Zod al arrancar (ADR-013); `skipProcessEnv: true` → cada app solo ve sus variables declaradas; `DATABASE_URL` solo la declara core-api.
 
 ## 9. Testing
 

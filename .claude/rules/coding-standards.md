@@ -8,6 +8,11 @@
 - Patterns de mensajes: `<recurso>.<acción>` (`orders.create`), definidos **solo** en `libs/contracts`.
 - Enums de negocio con los valores exactos de la base: `BUY | SELL | CASH_IN | CASH_OUT`, `MARKET | LIMIT`, `NEW | FILLED | REJECTED | CANCELLED`, `ACCIONES | MONEDA`.
 
+## Imports (TypeScript 6 + `isolatedModules` + `emitDecoratorMetadata`)
+
+- Un tipo (interface/type) usado en la firma de un método o constructor **decorado** se importa con `import type { X }` (si no, error TS1272).
+- Las **clases** que Nest inyecta (`ConfigService`, casos de uso, repos) se importan con `import` normal: `import type` borra la metadata y rompe la DI. Por eso **no** se activa `@typescript-eslint/consistent-type-imports` con autofix.
+
 ## DTOs
 
 - Request DTOs en `libs/contracts` con `class-validator`; el BFF aplica `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`.

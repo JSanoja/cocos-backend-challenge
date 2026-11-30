@@ -35,16 +35,18 @@ Postman ──HTTP + Bearer JWT──▶ apps/bff ──TCP (@nestjs/microservic
 | `skills/` | Procedimientos reutilizables (agregar módulo, ejecutar WU, test funcional) |
 | `commands/` | Slash commands: `/wu-start`, `/wu-close`, `/review` |
 
-## Comandos (se completan en WU-01)
+## Comandos
 
 ```bash
 npm install
-npm run start:dev core-api   # microservicio TCP
-npm run start:dev bff        # HTTP en BFF_PORT, Swagger en /docs
-npm run build
-npm run lint
-npm test
+npm run start:dev:core   # core-api: microservicio TCP en CORE_API_HOST:CORE_API_PORT
+npm run start:dev:bff    # bff: HTTP en BFF_PORT (Swagger en /docs desde WU-07)
+npm run build            # compila ambas apps a dist/apps/*
+npm run lint             # incluye reglas de límites de arquitectura (no-restricted-imports)
+npm test                 # Jest, solo tests funcionales
 ```
+
+Stack (ADR-013): Node 26 LTS (`.nvmrc`) · NestJS 11 (CommonJS) · TypeScript 5.9 · Jest 30 · ESLint 9 (flat) · Zod 4 para validar `.env` (un solo ambiente: `.env` + `.env.example`).
 
 ## Flujo de trabajo
 

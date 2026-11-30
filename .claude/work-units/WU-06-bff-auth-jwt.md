@@ -15,6 +15,7 @@ Toda request al BFF autenticada por JWT; `userId` disponible solo desde `sub`.
 - [ ] Token inválido/expirado/ausente → 401 con formato de error estándar
 - [ ] Swagger marca endpoints con `bearer`
 - [ ] Documentado como atajo de demo (ADR-007)
+- [ ] `JWT_SECRET` (`requiredString().min(32)`) y `JWT_EXPIRES_IN` agregados a `bffEnvSchema` (Zod)
 
 ## Archivos afectados
 - `apps/bff/src/auth/**`
