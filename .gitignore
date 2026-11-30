@@ -1,0 +1,28 @@
+# Dependencies / build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment (secrets) — only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Private interview notes / kickoff prompt (never pushed)
+DEFENSA.md
+prompt-cocos-challenge.md
+
+# Claude Code local settings (personal)
+.claude/settings.local.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

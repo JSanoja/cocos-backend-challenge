@@ -1,0 +1,24 @@
+# 05 — Supuestos
+
+Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
+
+| ID | Supuesto | Estado | Ref |
+|---|---|---|---|
+| A-01 | Las órdenes LIMIT `NEW` reservan fondos (BUY) y acciones (SELL); disponible = neto − reservas | confirmado | Q-02, BR-02 |
+| A-02 | Rendimiento total por costo promedio ponderado; las ventas no alteran el costo promedio | confirmado | Q-03, BR-04 |
+| A-03 | Posiciones con cantidad ≤ 0 (inconsistencias de semilla) se excluyen del listado y del valor total; se loguea warning | confirmado | Q-01, H-06 |
+| A-04 | "Último precio" = `close` de la fila de `marketdata` con `date` máxima del instrumento | confirmado | H-03 |
+| A-05 | MARKET sobre instrumento sin marketdata → `REJECTED` (`NO_MARKET_PRICE`), se persiste con `price = NULL` | confirmado | Q-04, H-04 |
+| A-06 | CASH_IN / CASH_OUT: `size` = monto entero en pesos, `price = 1`, `type = MARKET`, `status = FILLED` (o `REJECTED` si CASH_OUT sin fondos) | confirmado | H-09, BR-07 |
+| A-07 | `price` admite hasta 2 decimales y ≤ 99 999 999.99 (`NUMERIC(10,2)`) | confirmado | H-10 |
+| A-08 | El motivo de rechazo se devuelve en la respuesta pero no se persiste (no hay columna, no hacemos DDL) | confirmado | H-11 |
+| A-09 | Orden por monto: `size = floor(amount / price)`; `size = 0` → REJECTED con `size = 0` persistido | confirmado | Q-09, BR-08 |
+| A-10 | `orders.datetime` lo asigna el servidor en UTC | confirmado | H-13 |
+| A-11 | La búsqueda excluye instrumentos `MONEDA` y exige al menos un criterio | confirmado | Q-05, Q-06 |
+| A-12 | Montos y porcentajes se devuelven como string con 2 decimales | confirmado | Q-07 |
+| A-13 | Cancelar una orden ajena responde 404; cancelar una propia no‑NEW responde 409 | confirmado | Q-10 |
+| A-14 | No hay motor de matching: una LIMIT `NEW` nunca pasa a `FILLED` por nuestra API | confirmado | RFC §3 |
+| A-15 | Las LIMIT `FILLED` existentes en la base (semilla) se tratan como cualquier FILLED | confirmado | H-07 |
+| A-16 | Los nombres de columna reales son los de `database.sql` en minúscula; se confirma en WU-02 | confirmado | H-01 |
+| A-17 | `/auth/token` sin password es solo para demo | confirmado | ADR-007 |
+| A-18 | El costo de una LIMIT BUY a validar es `size · precioLímite` (no el `close`) | confirmado | BR-09 |
