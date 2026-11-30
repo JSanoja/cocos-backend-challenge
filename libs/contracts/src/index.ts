@@ -3,3 +3,4 @@ export * from './errors';
 export * from './rpc';
 export * from './health';
 export * from './instruments';
+export * from './orders';

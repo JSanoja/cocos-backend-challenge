@@ -51,7 +51,7 @@ erDiagram
 | `OrderStatus` | Enum | `NEW`, `FILLED`, `REJECTED`, `CANCELLED` |
 | `Instrument` | Entidad (lectura) | `type` `ACCIONES` (operable) o `MONEDA` (cash) |
 | `MarketPrice` | Value object | `{ instrumentId, close, previousClose, date }` — último día disponible |
-| `Money` | Value object | wrapper sobre `Decimal` |
+| ~~`Money`~~ | — | **No se implementó** (decisión humana, WU-04, ADR-016): se usa `Decimal` directo; el redondeo vive en `toFixed2` al presentar |
 | `Ledger` | Servicio de dominio puro | Recibe las órdenes relevantes de un usuario y devuelve `cash`, `reservedCash`, `holdings`, `reservedShares`, `averageCost` |
 | `OrderRequest` | Value object | Input validado: `size` **o** `amount`, `price` opcional |
 | `RejectionReason` | Enum | `INSUFFICIENT_FUNDS`, `INSUFFICIENT_SHARES`, `AMOUNT_TOO_LOW`, `NO_MARKET_PRICE` |

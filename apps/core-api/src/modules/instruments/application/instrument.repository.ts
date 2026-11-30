@@ -19,6 +19,8 @@ export interface InstrumentSearchPage {
 export interface InstrumentRepository {
   search(criteria: InstrumentSearchCriteria): Promise<InstrumentSearchPage>;
   findById(id: number): Promise<Instrument | null>;
+  /** Any type, including MONEDA; unknown ids are simply absent. */
+  findByIds(ids: readonly number[]): Promise<Instrument[]>;
   /** The currency instrument used by CASH_IN / CASH_OUT (ARS, type MONEDA). */
   findCashInstrument(): Promise<Instrument | null>;
 }

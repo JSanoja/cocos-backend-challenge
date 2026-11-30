@@ -36,6 +36,10 @@ export class InMemoryInstrumentRepository implements InstrumentRepository {
     return Promise.resolve(this.instruments.find((i) => i.id === id) ?? null);
   }
 
+  findByIds(ids: readonly number[]): Promise<Instrument[]> {
+    return Promise.resolve(this.instruments.filter((i) => ids.includes(i.id)));
+  }
+
   findCashInstrument(): Promise<Instrument | null> {
     return Promise.resolve(
       this.instruments.find((i) => i.type === 'MONEDA' && i.ticker === 'ARS') ?? null,
