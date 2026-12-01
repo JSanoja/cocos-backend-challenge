@@ -15,7 +15,7 @@ Una **work unit (WU)** es la unidad mínima de trabajo que se puede verificar y 
 | [WU-06](WU-06-bff-auth-jwt.md) | BFF: auth JWT | done |
 | [WU-07](WU-07-bff-endpoints.md) | BFF: endpoints | done |
 | [WU-08](WU-08-functional-tests.md) | Tests funcionales (cierre de cobertura) | done |
-| [WU-09](WU-09-postman-docs.md) | Postman + Swagger | todo |
+| [WU-09](WU-09-postman-docs.md) | Postman + Swagger | done |
 | [WU-10](WU-10-final-review.md) | README, DEFENSA, revisión crítica | todo |
 
 ## Ciclo de vida

@@ -5,10 +5,10 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { IssueTokenRequest, type IssueTokenResponse } from '@app/contracts';
+import { ApiErrorResponses } from '../http/api-error-responses';
 import { BEARER } from '../http/swagger';
 import { traceIdOf } from '../http/trace-id';
 import type { AuthenticatedUser } from './authenticated-user';
@@ -47,7 +47,24 @@ export class AuthController {
       example: { accessToken: 'eyJhbGciOiJIUzI1NiIs...', tokenType: 'Bearer', expiresIn: 3600 },
     },
   })
-  @ApiUnauthorizedResponse({ description: 'No user with that identifier' })
+  @ApiErrorResponses(
+    {
+      status: 400,
+      description: 'Not exactly one of email or accountNumber',
+      code: 'VALIDATION_ERROR',
+      message: 'Request validation failed',
+      details: [
+        { field: 'identifier', messages: ['exactly one of email, accountNumber is required'] },
+      ],
+    },
+    {
+      status: 401,
+      description: 'No user with that identifier',
+      code: 'UNAUTHORIZED',
+      message: 'Invalid credentials',
+    },
+    503,
+  )
   issueToken(@Body() body: IssueTokenRequest, @Req() req: Request): Promise<IssueTokenResponse> {
     return this.auth.issueToken(body, traceIdOf(req));
   }
@@ -56,7 +73,7 @@ export class AuthController {
   @ApiBearerAuth(BEARER)
   @ApiOperation({ summary: 'The user behind the Bearer token' })
   @ApiOkResponse({ schema: { example: { userId: 4, accountNumber: '10004' } } })
-  @ApiUnauthorizedResponse({ description: 'Missing, invalid or expired token' })
+  @ApiErrorResponses(401)
   me(@CurrentUser() user: AuthenticatedUser): AuthenticatedUser {
     return user;
   }

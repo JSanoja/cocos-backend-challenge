@@ -24,3 +24,7 @@ Repo listo para entregar y defender.
 - [ ] `git status` no lista `DEFENSA.md` ni `.env`
 
 ## Notas / resultado
+
+### Follow-ups heredados
+
+- **De WU-09 — `ticker: null` al cancelar**: `PATCH /orders/:id/cancel` responde `order.ticker: null`, mientras `POST /orders` y `GET /orders` traen el ticker. Corregir en core-api (el caso de cancelación devuelve la orden sin su instrumento) + test funcional, y actualizar `CANCEL_ORDER_EXAMPLE` (`apps/bff/src/orders/orders.examples.ts`) y el ejemplo guardado de *Orders → Cancelar orden NEW* en la colección de Postman.
