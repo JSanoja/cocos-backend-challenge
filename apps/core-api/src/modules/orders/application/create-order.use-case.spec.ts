@@ -307,7 +307,10 @@ describe('CreateOrderUseCase', () => {
 
     it('should release the reserved cash when a NEW LIMIT BUY is cancelled (BR-11)', async () => {
       const { orders, send } = setup(...SEED_ORDERS);
-      const cancel = new CancelOrderUseCase(orders);
+      const cancel = new CancelOrderUseCase(
+        orders,
+        new InMemoryInstrumentRepository(SEED_INSTRUMENTS),
+      );
       // 2 800 · 229.50 = 642 600: above 627 500 available, below 627 500 + 35 500 (LOMA, order 5).
       const buy = {
         userId: SEED_USER,

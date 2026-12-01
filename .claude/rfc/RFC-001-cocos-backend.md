@@ -162,4 +162,4 @@ Los tests de cada caso de uso se escriben **dentro** de su WU (regla 6); WU-08 c
 
 ## 13. Preguntas abiertas
 
-Resueltas: ver [01-challenge-analysis](../discovery/01-challenge-analysis.md#preguntas-para-aprobar) y [05-assumptions](../discovery/05-assumptions.md). Pendiente menor: ADR-012 (referencias Tech Vision).
+Resueltas: ver [01-challenge-analysis](../discovery/01-challenge-analysis.md#preguntas-para-aprobar) y [05-assumptions](../discovery/05-assumptions.md).

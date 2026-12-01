@@ -78,3 +78,12 @@ export const INSTRUMENT_NOT_FOUND_RESPONSE: ErrorResponse = {
   message: 'Instrument 99999 not found',
   details: { instrumentId: 99999 },
 };
+
+/** 504 of POST /orders: the outcome is unknown, the order may exist (ADR-003). */
+export const CREATE_ORDER_TIMEOUT_RESPONSE: ErrorResponse = {
+  status: 504,
+  description:
+    'core-api timed out. The order may still have been created: check GET /orders before retrying.',
+  code: 'CORE_TIMEOUT',
+  message: 'core-api did not answer in time',
+};

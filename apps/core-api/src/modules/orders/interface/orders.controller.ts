@@ -45,15 +45,14 @@ export class OrdersController {
 
   @MessagePattern(PATTERNS.ORDERS.CANCEL)
   async cancel(@Payload() payload: CancelOrderRpc): Promise<CancelOrderResponse> {
-    const order = await this.cancelOrder.execute({
+    const { order, instrument } = await this.cancelOrder.execute({
       userId: payload.userId,
       orderId: payload.orderId,
     });
     this.logger.log(
       `${PATTERNS.ORDERS.CANCEL} traceId=${payload.traceId} userId=${order.userId} orderId=${order.id} status=${order.status}`,
     );
-    // Ticker is not needed to confirm a cancellation; the list endpoint has it.
-    return { order: presentOrder(order, null) };
+    return { order: presentOrder(order, instrument?.ticker ?? null) };
   }
 
   @MessagePattern(PATTERNS.ORDERS.LIST)

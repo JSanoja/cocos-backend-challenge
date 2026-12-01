@@ -1,4 +1,6 @@
+import { InMemoryInstrumentRepository } from '../../../../test/fakes/in-memory-instrument.repository';
 import { InMemoryOrderRepository } from '../../../../test/fakes/in-memory-order.repository';
+import { LOMA, SEED_INSTRUMENTS } from '../../../../test/fixtures/instruments';
 import { EMPTY_USER, SEED_ORDERS, SEED_USER } from '../../../../test/fixtures/orders';
 import { CancelOrderUseCase } from './cancel-order.use-case';
 
@@ -12,14 +14,20 @@ describe('CancelOrderUseCase (BR-11)', () => {
 
   beforeEach(() => {
     orders = new InMemoryOrderRepository().seed(...SEED_ORDERS);
-    useCase = new CancelOrderUseCase(orders);
+    useCase = new CancelOrderUseCase(orders, new InMemoryInstrumentRepository(SEED_INSTRUMENTS));
   });
 
   it('should cancel a NEW order', async () => {
     const cancelled = await useCase.execute({ userId: SEED_USER, orderId: NEW_ORDER });
 
-    expect(cancelled).toMatchObject({ id: NEW_ORDER, status: 'CANCELLED' });
+    expect(cancelled.order).toMatchObject({ id: NEW_ORDER, status: 'CANCELLED' });
     expect(orders.byId(NEW_ORDER)?.status).toBe('CANCELLED');
+  });
+
+  it('should answer the cancelled order with its instrument, like create and list do', async () => {
+    const { instrument } = await useCase.execute({ userId: SEED_USER, orderId: NEW_ORDER });
+
+    expect(instrument).toEqual(LOMA);
   });
 
   it('should not cancel a FILLED order', async () => {

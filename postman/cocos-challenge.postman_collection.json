@@ -1612,7 +1612,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"order\": {\n    \"id\": 25,\n    \"instrumentId\": 47,\n    \"ticker\": null,\n    \"side\": \"BUY\",\n    \"type\": \"LIMIT\",\n    \"status\": \"CANCELLED\",\n    \"size\": 5,\n    \"price\": \"900.00\",\n    \"datetime\": \"2026-12-01T18:10:35.291Z\"\n  }\n}"
+              "body": "{\n  \"order\": {\n    \"id\": 25,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"BUY\",\n    \"type\": \"LIMIT\",\n    \"status\": \"CANCELLED\",\n    \"size\": 5,\n    \"price\": \"900.00\",\n    \"datetime\": \"2026-12-01T18:10:35.291Z\"\n  }\n}"
             }
           ]
         },
