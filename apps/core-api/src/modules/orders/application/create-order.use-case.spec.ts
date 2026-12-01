@@ -14,6 +14,7 @@ import {
 } from '../../../../test/fixtures/instruments';
 import { ALL_USERS, EMPTY_USER, SEED_ORDERS, SEED_USER } from '../../../../test/fixtures/orders';
 import type { Order } from '../domain/order';
+import { CancelOrderUseCase } from './cancel-order.use-case';
 import { CreateOrderUseCase, type CreateOrderCommand } from './create-order.use-case';
 
 const NOW = new Date('2026-11-30T15:00:00.000Z');
@@ -214,6 +215,23 @@ describe('CreateOrderUseCase', () => {
 
       expect(persisted(result.order)).toMatchObject({ status: 'NEW', size: 10, price: '1000.00' });
     });
+
+    it('should reject an order by amount whose size would not fit in the orders table (A-22)', async () => {
+      const { orders, send } = setup(aCashIn(EMPTY_USER, 1000));
+
+      // 2 000 000 000 / 0.01 = 200 000 000 000 shares > 2 147 483 647 (INT).
+      await expect(
+        send({
+          userId: EMPTY_USER,
+          instrumentId: PAMP.id,
+          side: 'BUY',
+          type: 'LIMIT',
+          amount: '2000000000',
+          price: '0.01',
+        }),
+      ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', details: { field: 'amount' } });
+      expect(orders.all()).toHaveLength(1);
+    });
   });
 
   describe('LIMIT orders and reservations (R-06, A-01)', () => {
@@ -285,6 +303,26 @@ describe('CreateOrderUseCase', () => {
 
       expect(limit.order.status).toBe('NEW');
       expect(market.rejectionReason).toBe('INSUFFICIENT_SHARES');
+    });
+
+    it('should release the reserved cash when a NEW LIMIT BUY is cancelled (BR-11)', async () => {
+      const { orders, send } = setup(...SEED_ORDERS);
+      const cancel = new CancelOrderUseCase(orders);
+      // 2 800 · 229.50 = 642 600: above 627 500 available, below 627 500 + 35 500 (LOMA, order 5).
+      const buy = {
+        userId: SEED_USER,
+        instrumentId: METR.id,
+        side: 'BUY',
+        type: 'MARKET',
+        size: 2800,
+      } as const;
+
+      const before = await send(buy);
+      await cancel.execute({ userId: SEED_USER, orderId: 5 });
+      const after = await send(buy);
+
+      expect(before.rejectionReason).toBe('INSUFFICIENT_FUNDS');
+      expect(after.order.status).toBe('FILLED');
     });
   });
 
@@ -380,6 +418,24 @@ describe('CreateOrderUseCase', () => {
           amount: '100',
         }),
       ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+      expect(orders.all()).toEqual([]);
+    });
+  });
+
+  describe('broken reference data', () => {
+    it('should fail a CASH_IN without persisting it when the MONEDA instrument is missing', async () => {
+      const orders = new InMemoryOrderRepository();
+      const useCase = new CreateOrderUseCase(
+        new InMemoryInstrumentRepository(SEED_INSTRUMENTS.filter((i) => i.id !== ARS.id)),
+        new InMemoryMarketPriceReader(SEED_MARKET_PRICES),
+        new FakeUnitOfWork(orders, ALL_USERS),
+        new FixedClock(NOW),
+      );
+
+      // Not a business outcome: the filter turns it into INTERNAL_ERROR without the message.
+      await expect(
+        useCase.execute({ userId: EMPTY_USER, side: 'CASH_IN', amount: '100' }),
+      ).rejects.toThrow('MONEDA/ARS instrument is missing');
       expect(orders.all()).toEqual([]);
     });
   });

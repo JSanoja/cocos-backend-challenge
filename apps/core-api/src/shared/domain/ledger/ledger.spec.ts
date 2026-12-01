@@ -161,6 +161,21 @@ describe('Ledger', () => {
     expect(ledger.availableCash.toString()).toBe('0.7');
   });
 
+  it('should refuse to compute balances from a FILLED order without price instead of guessing', () => {
+    const broken = anOrder({
+      id: 77,
+      side: 'BUY',
+      status: 'FILLED',
+      instrumentId: PAMP,
+      size: 1,
+      price: null,
+    });
+
+    expect(() => Ledger.from([anOrder({ side: 'CASH_IN', size: 1000 }), broken])).toThrow(
+      'order 77 (FILLED BUY) has no price',
+    );
+  });
+
   it('should start from zero for a user without orders', () => {
     const ledger = Ledger.from([]);
 
