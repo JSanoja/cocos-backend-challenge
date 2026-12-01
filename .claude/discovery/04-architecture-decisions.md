@@ -1,6 +1,6 @@
 # 04 — Architecture Decision Records
 
-Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `aceptado` (2026-11-29, junto con RFC-001) salvo ADR-012 (pendiente). ADR-005 y ADR-008 revisados en WU-02 contra el esquema real (2026-11-30).
+Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `aceptado` (2026-11-29, junto con RFC-001; ADR-012 cerrado en WU-10). ADR-005 y ADR-008 revisados en WU-02 contra el esquema real (2026-11-30).
 
 ---
 
@@ -23,6 +23,7 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 - **Decisión**: `Transport.TCP` con `ClientProxy.send()` + `timeout()` de RxJS.
 - **Alternativas**: gRPC (contratos fuertes, más setup), RabbitMQ/Kafka (async, durable; no hay necesidad de async), Redis.
 - **Consecuencias**: sin infra extra; sin reintentos ni durabilidad. Las operaciones de escritura **no se reintentan** (no idempotentes).
+- **Nota (WU-10, revisión crítica R-2)**: un `504 CORE_TIMEOUT` en `POST /orders` es un resultado **incierto**: core-api pudo commitear la orden después de que el BFF dejó de esperar. El cliente no debe reintentar a ciegas, sino consultar `GET /orders`. La solución de producción es una *idempotency key* (header `Idempotency-Key` + tabla de claves), que requiere DDL → queda como mejora (ADR-018).
 
 ## ADR-004 — TypeORM mapeando tablas existentes, sin sync ni migraciones
 
@@ -115,7 +116,7 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 
 ## ADR-012 — Referencia de buenas prácticas
 
-- Canal Tech Vision (Irénée Ajeneza): **pendiente** buscar repos/artículos públicos; si no se encuentran, se sigue la [documentación oficial de NestJS microservices](https://docs.nestjs.com/microservices/basics). Se citará qué se tomó.
+- **Decisión** (`aceptado`, cerrado en WU-10): la referencia es la [documentación oficial de NestJS microservices](https://docs.nestjs.com/microservices/basics), aplicada a través de las skills del repo (`.claude/skills/nest-microservice-module`, `functional-test`, `work-unit`). No se buscan referencias externas adicionales.
 
 ## ADR-017 — Errores RPC→HTTP en `CoreApiClient`; reglas de orden validadas en ambos lados (WU-07)
 
@@ -126,3 +127,18 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
   - **Swagger inline en el BFF**: `libs/contracts` no puede depender de `@nestjs/swagger`; los ejemplos (datos reales del seed) viven en `*.examples.ts` de cada módulo del BFF.
 - **Alternativas**: un `RpcToHttpExceptionFilter` aparte (dos filtros, dos lugares donde mirar); validar solo en core-api (cumple el contrato pero cada request mal formado viaja por TCP); plugin de Swagger de Nest CLI sobre los DTOs (no documenta las respuestas, que son interfaces).
 - **Consecuencias**: las reglas de forma existen dos veces; la tabla compartida es la red de seguridad. `libs/common` importa solo `@app/contracts/errors` (el barrel cargaría DTOs decorados sin `reflect-metadata`).
+
+## ADR-018 — Alcance: demo local; límite de confianza y mejoras de producción (WU-10)
+
+- **Contexto**: la revisión crítica de WU-10 encontró riesgos que solo existen fuera de una máquina local. El humano confirmó que la solución es una **demo para correr en local**: se documentan como mejoras de producción, sin cambiar código.
+- **Decisión**: el límite de confianza es el BFF. core-api **confía** en el `userId` del payload TCP (no autentica al emisor), así que solo debe ser alcanzable por el BFF: en local, `CORE_API_HOST` en loopback.
+- **Mejoras de producción** (hallazgos R-1..R-7):
+  - R-1: core-api en red privada / sidecar, con mTLS o un token de servicio entre BFF y core-api.
+  - R-2: `Idempotency-Key` en `POST /orders` (requiere tabla → DDL, golden rule 9).
+  - R-4: `ssl.rejectUnauthorized: true` con la CA de Neon (`sslmode=verify-full`).
+  - R-5: IdP (OIDC) o credenciales con hash en lugar de `/auth/token` sin password; rate limiting; `aud`/`iss`; refresh tokens.
+  - R-6: con muchas órdenes por usuario, snapshot de saldos/posiciones o tabla de posiciones (DDL) + los índices de `docs/proposed-indexes.sql`.
+  - R-7: Swagger solo fuera de producción (o detrás de auth); CORS y `helmet` según el cliente real.
+  - Además: outbox/eventos si otra parte necesita enterarse de las órdenes, cache de marketdata, trazas distribuidas (OpenTelemetry), CI con build/lint/test.
+- **Alternativas**: implementar R-1/R-7 ahora (código que en local no cambia nada y agrega configuración).
+- **Consecuencias**: el README y `DEFENSA.md` los listan como limitaciones conocidas; nada de esto afecta la demo local.

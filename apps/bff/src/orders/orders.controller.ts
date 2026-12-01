@@ -36,7 +36,11 @@ import {
 import type { AuthenticatedUser } from '../auth/authenticated-user';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { CoreApiClient } from '../core-api-client/core-api.client';
-import { ApiErrorResponses, INSTRUMENT_NOT_FOUND_RESPONSE } from '../http/api-error-responses';
+import {
+  ApiErrorResponses,
+  CREATE_ORDER_TIMEOUT_RESPONSE,
+  INSTRUMENT_NOT_FOUND_RESPONSE,
+} from '../http/api-error-responses';
 import { ParseIdPipe } from '../http/parse-id.pipe';
 import { BEARER } from '../http/swagger';
 import { traceIdOf } from '../http/trace-id';
@@ -78,7 +82,7 @@ export class OrdersController {
       },
     },
   })
-  @ApiErrorResponses(400, 401, INSTRUMENT_NOT_FOUND_RESPONSE, 503, 504)
+  @ApiErrorResponses(400, 401, INSTRUMENT_NOT_FOUND_RESPONSE, 503, CREATE_ORDER_TIMEOUT_RESPONSE)
   create(
     @Body() body: CreateOrderRequest,
     @CurrentUser() user: AuthenticatedUser,

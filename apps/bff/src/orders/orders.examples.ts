@@ -71,9 +71,9 @@ export const CREATED_REJECTED_EXAMPLE: CreateOrderResponse = {
 };
 
 export const CANCEL_ORDER_EXAMPLE: CancelOrderResponse = {
-  order: { ...CREATED_NEW_EXAMPLE.order, ticker: null, status: 'CANCELLED' },
+  order: { ...CREATED_NEW_EXAMPLE.order, status: 'CANCELLED' },
 };
 
 export const LIST_ORDERS_EXAMPLE: ListOrdersResponse = {
-  items: [CREATED_FILLED_EXAMPLE.order, { ...CANCEL_ORDER_EXAMPLE.order, ticker: 'PAMP' }],
+  items: [CREATED_FILLED_EXAMPLE.order, CANCEL_ORDER_EXAMPLE.order],
 };
