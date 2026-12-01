@@ -7,6 +7,7 @@ import { HealthController } from './health/health.controller';
 import { InstrumentsModule } from './modules/instruments/instruments.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PortfolioModule } from './modules/portfolio/portfolio.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PortfolioModule } from './modules/portfolio/portfolio.module';
     InstrumentsModule,
     OrdersModule,
     PortfolioModule,
+    UsersModule,
   ],
   controllers: [HealthController],
 })

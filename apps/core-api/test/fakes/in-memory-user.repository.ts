@@ -7,4 +7,17 @@ export class InMemoryUserRepository implements UserRepository {
   findById(id: number): Promise<User | null> {
     return Promise.resolve(this.users.find((user) => user.id === id) ?? null);
   }
+
+  findByEmail(email: string): Promise<User | null> {
+    const wanted = email.trim().toLowerCase();
+    return Promise.resolve(
+      this.users.find((user) => user.email?.trim().toLowerCase() === wanted) ?? null,
+    );
+  }
+
+  findByAccountNumber(accountNumber: string): Promise<User | null> {
+    return Promise.resolve(
+      this.users.find((user) => user.accountNumber === accountNumber.trim()) ?? null,
+    );
+  }
 }

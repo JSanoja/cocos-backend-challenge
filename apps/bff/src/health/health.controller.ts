@@ -1,8 +1,10 @@
-import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
-import { HealthPingResponse, PATTERNS, ServiceStatus } from '@app/contracts';
+import { ERROR_CODES, HealthPingResponse, PATTERNS, ServiceStatus } from '@app/contracts';
+import { Public } from '../auth/public.decorator';
 import { CORE_API_CLIENT } from '../core-api-client/core-api-client.module';
+import { ApiException } from '../http/api.exception';
 
 const PING_TIMEOUT_MS = 3000;
 
@@ -11,7 +13,8 @@ interface HealthResponse {
   coreApi: ServiceStatus;
 }
 
-/** Minimal health check (WU-01). WU-07 adds the DB status and auth exemptions. */
+/** Minimal health check (WU-01), public (RFC §8). WU-07 adds the DB status. */
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(@Inject(CORE_API_CLIENT) private readonly coreApi: ClientProxy) {}
@@ -21,7 +24,12 @@ export class HealthController {
     const coreApi = await this.pingCoreApi();
     const body: HealthResponse = { bff: 'up', coreApi };
     if (coreApi === 'down') {
-      throw new ServiceUnavailableException(body);
+      throw new ApiException(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        ERROR_CODES.CORE_UNAVAILABLE,
+        'core-api is unavailable',
+        body,
+      );
     }
     return body;
   }

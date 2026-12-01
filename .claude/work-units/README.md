@@ -12,7 +12,7 @@ Una **work unit (WU)** es la unidad mínima de trabajo que se puede verificar y 
 | [WU-03](WU-03-core-api-instruments.md) | core-api: instruments | done |
 | [WU-04](WU-04-core-api-orders.md) | core-api: orders | done |
 | [WU-05](WU-05-core-api-portfolio.md) | core-api: portfolio | done |
-| [WU-06](WU-06-bff-auth-jwt.md) | BFF: auth JWT | todo |
+| [WU-06](WU-06-bff-auth-jwt.md) | BFF: auth JWT | done |
 | [WU-07](WU-07-bff-endpoints.md) | BFF: endpoints | todo |
 | [WU-08](WU-08-functional-tests.md) | Tests funcionales (cierre de cobertura) | todo |
 | [WU-09](WU-09-postman-docs.md) | Postman + Swagger | todo |

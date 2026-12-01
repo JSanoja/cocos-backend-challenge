@@ -36,6 +36,7 @@
 | `ORDER_NOT_CANCELLABLE` | core-api | 409 |
 | `CORE_TIMEOUT` | BFF (timeout RPC) | 504 |
 | `CORE_UNAVAILABLE` | BFF (conexión) | 503 |
+| `NOT_FOUND` | BFF (ruta HTTP inexistente) | 404 |
 | `INTERNAL_ERROR` | cualquiera | 500 |
 
 - Una orden `REJECTED` **no** es error: 201 con `status: "REJECTED"` y `rejectionReason`.
