@@ -116,3 +116,13 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 ## ADR-012 — Referencia de buenas prácticas
 
 - Canal Tech Vision (Irénée Ajeneza): **pendiente** buscar repos/artículos públicos; si no se encuentran, se sigue la [documentación oficial de NestJS microservices](https://docs.nestjs.com/microservices/basics). Se citará qué se tomó.
+
+## ADR-017 — Errores RPC→HTTP en `CoreApiClient`; reglas de orden validadas en ambos lados (WU-07)
+
+- **Contexto**: WU-07 pedía un `RpcToHttpExceptionFilter` y validadores de forma de órdenes en el BFF; WU-06 ya había dejado un `HttpExceptionFilter` global con el formato estándar, y core-api ya valida las órdenes (`parseOrderRequest`, BR-10).
+- **Decisión**:
+  - **Un solo filtro.** `CoreApiClient` (único punto de salida a core-api: `timeout(5000)`, `traceId`, log con duración) traduce cada falla con `toCoreApiError` + `HTTP_STATUS_BY_CODE` (`libs/common/src/rpc-error`, puro) a `ApiException`, que renderiza el filtro existente. Timeout → 504, error de socket → 503, payload RPC → su código, cualquier otra cosa → 500 sin detalle.
+  - **Doble validación con tabla compartida.** `@ValidOrderShape` (`libs/contracts`) rechaza en el BFF las formas inválidas sin llamar a core-api; core-api sigue validando (es el dueño). `libs/contracts/test/order-request-cases.ts` se corre contra el DTO y contra `parseOrderRequest`: mismos veredictos o falla el test. Dinero comparado como dígitos (`BigInt`), nunca como float.
+  - **Swagger inline en el BFF**: `libs/contracts` no puede depender de `@nestjs/swagger`; los ejemplos (datos reales del seed) viven en `*.examples.ts` de cada módulo del BFF.
+- **Alternativas**: un `RpcToHttpExceptionFilter` aparte (dos filtros, dos lugares donde mirar); validar solo en core-api (cumple el contrato pero cada request mal formado viaja por TCP); plugin de Swagger de Nest CLI sobre los DTOs (no documenta las respuestas, que son interfaces).
+- **Consecuencias**: las reglas de forma existen dos veces; la tabla compartida es la red de seguridad. `libs/common` importa solo `@app/contracts/errors` (el barrel cargaría DTOs decorados sin `reflect-metadata`).

@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import { CoreApiClient } from './core-api.client';
+import { CORE_API_CLIENT } from './core-api-client.tokens';
 
-export const CORE_API_CLIENT = Symbol('CORE_API_CLIENT');
+export { CORE_API_CLIENT } from './core-api-client.tokens';
 
 @Module({
   imports: [
@@ -20,6 +22,7 @@ export const CORE_API_CLIENT = Symbol('CORE_API_CLIENT');
       },
     ]),
   ],
-  exports: [ClientsModule],
+  providers: [CoreApiClient],
+  exports: [CoreApiClient],
 })
 export class CoreApiClientModule {}

@@ -1,4 +1,8 @@
 import { DomainError } from '../../../shared/domain/domain-error';
+import {
+  INVALID_ORDER_REQUESTS,
+  VALID_ORDER_REQUESTS,
+} from '../../../../../../libs/contracts/test/order-request-cases';
 import { parseOrderRequest, type OrderRequestInput } from './order-request';
 
 const errorOf = (input: OrderRequestInput): DomainError => {
@@ -110,6 +114,16 @@ describe('parseOrderRequest (BR-10)', () => {
     expect(errorOf(input)).toMatchObject({
       code: 'VALIDATION_ERROR',
       details: { fields: ['size', 'amount'] },
+    });
+  });
+
+  describe('same verdict as the BFF DTO (shared table, WU-07)', () => {
+    it.each(VALID_ORDER_REQUESTS)('should accept %s', (_case, body) => {
+      expect(() => parseOrderRequest(body)).not.toThrow();
+    });
+
+    it.each(INVALID_ORDER_REQUESTS)('should reject %s', (_case, body) => {
+      expect(errorOf(body).code).toBe('VALIDATION_ERROR');
     });
   });
 });
