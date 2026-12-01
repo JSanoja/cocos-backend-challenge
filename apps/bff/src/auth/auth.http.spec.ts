@@ -22,7 +22,7 @@ describe('BFF auth over HTTP (ADR-007)', () => {
 
   beforeAll(async () => {
     core = new FakeCoreApiClient()
-      .on(PATTERNS.HEALTH.PING, reply({ status: 'up' }))
+      .on(PATTERNS.HEALTH.PING, reply({ status: 'up', db: 'up' }))
       .on(PATTERNS.USERS.FIND_BY_IDENTIFIER, ({ email, accountNumber }) =>
         email === 'juan@test.com' || accountNumber === '10004'
           ? reply(JUAN)()
@@ -174,7 +174,7 @@ describe('BFF auth over HTTP (ADR-007)', () => {
       const res = await get('/health');
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ bff: 'up', coreApi: 'up' });
+      expect(await res.json()).toEqual({ bff: 'up', coreApi: 'up', db: 'up' });
     });
 
     it('should answer an unknown route with the standard 404', async () => {

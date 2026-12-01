@@ -54,4 +54,4 @@ El cálculo de saldos (`Ledger`) es dominio compartido entre `orders` y `portfol
 
 - `domain` lanza `DomainError` (`core-api/src/shared/domain/domain-error.ts`) con un `DomainErrorCode` **propio** (no importa `libs/contracts`).
 - `DomainErrorRpcFilter` (`core-api/src/shared/interface/`, global en `main.ts`) lo convierte en `{ code, message, details? }` con el mapa `Record<DomainErrorCode, ErrorCode>`: un código de dominio sin equivalente en contracts **no compila** (ADR-015). Cualquier otro error → `INTERNAL_ERROR` sin mensaje interno; se loguea con `pattern` y `traceId`.
-- BFF mapea `code` → HTTP según la tabla de `coding-standards.md`. Timeout TCP → 504; core caído → 503.
+- BFF: `CoreApiClient` (único punto de salida a core-api) mapea `code` → HTTP con `HTTP_STATUS_BY_CODE` (`libs/common/src/rpc-error`) según la tabla de `coding-standards.md`; timeout TCP → 504, core caído → 503. El `HttpExceptionFilter` global renderiza `{ statusCode, code, message, details?, traceId }` (ADR-017).

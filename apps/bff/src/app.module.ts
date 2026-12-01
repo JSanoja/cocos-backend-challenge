@@ -6,6 +6,9 @@ import { AuthModule } from './auth/auth.module';
 import { bffEnvSchema } from './config/env.validation';
 import { CoreApiClientModule } from './core-api-client/core-api-client.module';
 import { HealthController } from './health/health.controller';
+import { InstrumentsModule } from './instruments/instruments.module';
+import { OrdersModule } from './orders/orders.module';
+import { PortfolioModule } from './portfolio/portfolio.module';
 import { HttpExceptionFilter } from './http/http-exception.filter';
 import { traceIdMiddleware } from './http/trace-id';
 import { createValidationPipe } from './http/validation.pipe';
@@ -15,6 +18,9 @@ import { createValidationPipe } from './http/validation.pipe';
     ConfigModule.forRoot({ ...BASE_CONFIG_OPTIONS, validate: createEnvValidator(bffEnvSchema) }),
     CoreApiClientModule,
     AuthModule,
+    PortfolioModule,
+    InstrumentsModule,
+    OrdersModule,
   ],
   controllers: [HealthController],
   providers: [

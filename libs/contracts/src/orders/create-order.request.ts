@@ -8,6 +8,7 @@ import {
   type OrderSideDto,
   type OrderTypeDto,
 } from './order-vocabulary';
+import { ValidOrderShape } from './order-shape';
 
 /** Plain positive decimal, at most 2 decimals: "1500", "1500.5", "1500.50". */
 export const DECIMAL_2_PATTERN = /^\d+(\.\d{1,2})?$/;
@@ -17,10 +18,12 @@ const toDecimalString = ({ value }: { value: unknown }): unknown =>
   typeof value === 'number' ? String(value) : value;
 
 /**
- * POST /orders body (RFC §5.1). Field-level shape only: the cross-field rules
- * (exactly one of size/amount, LIMIT ⇔ price, CASH_* only amount) are enforced by
- * core-api, which answers VALIDATION_ERROR (BR-10). No `userId`: it comes from the JWT.
+ * POST /orders body (RFC §5.1). Field rules on each property plus the cross-field rules
+ * of `@ValidOrderShape` (exactly one of size/amount, LIMIT ⇔ price, CASH_* only whole
+ * `amount`): a bad shape is a 400 in the BFF, without calling core-api. core-api checks
+ * them again (BR-10). No `userId`: it comes from the JWT.
  */
+@ValidOrderShape()
 export class CreateOrderRequest {
   /** Ignored for CASH_IN / CASH_OUT: cash always uses the MONEDA instrument. */
   @IsOptional()

@@ -33,3 +33,5 @@ Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
 | A-27 | `/auth/token`: el email se compara sin mayúsculas y sin espacios alrededor; `accountNumber` exacto (recortado). Sin UNIQUE en `users`, ante duplicados gana el id menor | confirmado | ADR-007, WU-06 |
 | A-28 | `JWT_EXPIRES_IN` acepta `<n>` segundos o `<n>s/m/h/d`, entre 60 s y 7 días; `expiresIn` de la respuesta va en segundos | confirmado | WU-06 |
 | A-29 | `POST /auth/token` responde **200** (emite un token, no crea un recurso); usuario inexistente → 401 genérico `Invalid credentials`. Claims: `sub` (userId como string) y `acc` (accountNumber); sin email en el token. Se agrega `GET /auth/me` (protegido) para verificar el token | confirmado | ADR-007, WU-06 |
+| A-30 | `GET /health` responde 503 (formato estándar, estado en `details`) si core-api **o** la base están caídos; si core-api no responde, `db` se informa `down` | confirmado | RFC §5, WU-07 |
+| A-31 | `:id` de `PATCH /orders/:id/cancel` debe ser entero positivo ≤ 2 147 483 647; si no → 400 sin llamar a core-api | confirmado | WU-07 |
