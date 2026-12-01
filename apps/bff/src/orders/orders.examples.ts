@@ -1,5 +1,6 @@
 import type { CancelOrderResponse, CreateOrderResponse, ListOrdersResponse } from '@app/contracts';
 
+/** Request bodies; the same ones the Postman collection sends (WU-09). PAMP = 47, METR = 54. */
 export const CREATE_ORDER_BODY_EXAMPLES = {
   marketBuyBySize: {
     summary: 'MARKET BUY by size',
@@ -9,55 +10,68 @@ export const CREATE_ORDER_BODY_EXAMPLES = {
     summary: 'MARKET BUY by amount (pesos)',
     value: { instrumentId: 47, side: 'BUY', type: 'MARKET', amount: '10000' },
   },
+  limitBuy: {
+    summary: 'LIMIT BUY',
+    value: { instrumentId: 47, side: 'BUY', type: 'LIMIT', size: 5, price: '900.00' },
+  },
   limitSell: {
     summary: 'LIMIT SELL',
-    value: { instrumentId: 47, side: 'SELL', type: 'LIMIT', size: 5, price: '950.00' },
+    value: { instrumentId: 47, side: 'SELL', type: 'LIMIT', size: 5, price: '1000.00' },
   },
-  cashIn: { summary: 'Cash in (whole pesos)', value: { side: 'CASH_IN', amount: '50000' } },
+  marketSell: {
+    summary: 'MARKET SELL',
+    value: { instrumentId: 47, side: 'SELL', type: 'MARKET', size: 5 },
+  },
+  cashIn: { summary: 'Cash in (whole pesos)', value: { side: 'CASH_IN', amount: '100000' } },
   cashOut: { summary: 'Cash out (whole pesos)', value: { side: 'CASH_OUT', amount: '1000' } },
 };
 
+/** Responses captured from the Postman run against the local stack (WU-09). */
 export const CREATED_FILLED_EXAMPLE: CreateOrderResponse = {
   order: {
-    id: 17,
-    instrumentId: 54,
-    ticker: 'METR',
+    id: 23,
+    instrumentId: 47,
+    ticker: 'PAMP',
     side: 'BUY',
     type: 'MARKET',
     status: 'FILLED',
-    size: 28,
-    price: '229.50',
-    datetime: '2026-11-30T20:41:12.000Z',
+    size: 10,
+    price: '925.85',
+    datetime: '2026-12-01T18:10:32.691Z',
+  },
+};
+
+export const CREATED_NEW_EXAMPLE: CreateOrderResponse = {
+  order: {
+    id: 25,
+    instrumentId: 47,
+    ticker: 'PAMP',
+    side: 'BUY',
+    type: 'LIMIT',
+    status: 'NEW',
+    size: 5,
+    price: '900.00',
+    datetime: '2026-12-01T18:10:35.291Z',
   },
 };
 
 export const CREATED_REJECTED_EXAMPLE: CreateOrderResponse = {
   order: {
-    id: 18,
+    id: 29,
     instrumentId: 54,
     ticker: 'METR',
     side: 'BUY',
     type: 'MARKET',
     status: 'REJECTED',
-    size: 28,
+    size: 1000000,
     price: '229.50',
-    datetime: '2026-11-30T20:41:12.000Z',
+    datetime: '2026-12-01T18:10:40.458Z',
   },
   rejectionReason: 'INSUFFICIENT_FUNDS',
 };
 
 export const CANCEL_ORDER_EXAMPLE: CancelOrderResponse = {
-  order: {
-    id: 13,
-    instrumentId: 47,
-    ticker: null,
-    side: 'BUY',
-    type: 'LIMIT',
-    status: 'CANCELLED',
-    size: 5,
-    price: '900.00',
-    datetime: '2026-11-30T20:35:02.000Z',
-  },
+  order: { ...CREATED_NEW_EXAMPLE.order, ticker: null, status: 'CANCELLED' },
 };
 
 export const LIST_ORDERS_EXAMPLE: ListOrdersResponse = {

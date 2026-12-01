@@ -36,7 +36,7 @@ import {
 import type { AuthenticatedUser } from '../auth/authenticated-user';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { CoreApiClient } from '../core-api-client/core-api.client';
-import { ApiErrorResponses } from '../http/api-error-responses';
+import { ApiErrorResponses, INSTRUMENT_NOT_FOUND_RESPONSE } from '../http/api-error-responses';
 import { ParseIdPipe } from '../http/parse-id.pipe';
 import { BEARER } from '../http/swagger';
 import { traceIdOf } from '../http/trace-id';
@@ -44,6 +44,7 @@ import {
   CANCEL_ORDER_EXAMPLE,
   CREATE_ORDER_BODY_EXAMPLES,
   CREATED_FILLED_EXAMPLE,
+  CREATED_NEW_EXAMPLE,
   CREATED_REJECTED_EXAMPLE,
   LIST_ORDERS_EXAMPLE,
 } from './orders.examples';
@@ -70,13 +71,14 @@ export class OrdersController {
     content: {
       'application/json': {
         examples: {
-          filled: { value: CREATED_FILLED_EXAMPLE },
-          rejected: { value: CREATED_REJECTED_EXAMPLE },
+          filled: { summary: 'MARKET → FILLED', value: CREATED_FILLED_EXAMPLE },
+          new: { summary: 'LIMIT → NEW', value: CREATED_NEW_EXAMPLE },
+          rejected: { summary: 'REJECTED (still 201)', value: CREATED_REJECTED_EXAMPLE },
         },
       },
     },
   })
-  @ApiErrorResponses(400, 401, 404, 503, 504)
+  @ApiErrorResponses(400, 401, INSTRUMENT_NOT_FOUND_RESPONSE, 503, 504)
   create(
     @Body() body: CreateOrderRequest,
     @CurrentUser() user: AuthenticatedUser,
@@ -99,7 +101,7 @@ export class OrdersController {
     summary: 'Cancel an order of yours that is still NEW',
     description: "Someone else's order answers 404 (its existence is not revealed).",
   })
-  @ApiParam({ name: 'id', example: 13 })
+  @ApiParam({ name: 'id', example: 25 })
   @ApiOkResponse({ description: 'Cancelled', schema: { example: CANCEL_ORDER_EXAMPLE } })
   @ApiErrorResponses(400, 401, 404, 409, 503, 504)
   cancel(

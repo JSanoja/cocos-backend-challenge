@@ -1,0 +1,2363 @@
+{
+  "info": {
+    "name": "Cocos Challenge",
+    "description": "API del BFF (HTTP + JWT) sobre core-api (TCP) y PostgreSQL.\n\n1. Importar también `local.postman_environment.json` y seleccionarlo (`baseUrl` = `http://localhost:3000`).\n2. Levantar `npm run start:dev:core` y `npm run start:dev:bff`.\n3. Correr la carpeta **Auth** (guarda `token`) o la colección entera con *Run collection*.\n\nTodas las requests usan `Authorization: Bearer {{token}}` a nivel colección, salvo las que dicen lo contrario. Montos y precios viajan como string decimal. Errores: `{ statusCode, code, message, details?, traceId }`. Swagger: `{{baseUrl}}/docs`.\n\n**Escribe en la base**: las órdenes se crean para la cuenta de prueba 10004.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Estado del BFF, de core-api y de la base. Público (sin token).",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Público. `bff` siempre `up`; `coreApi` vía `health.ping` (TCP); `db` es un `SELECT 1` hecho por core-api. Si core-api o la base no responden → **503** `CORE_UNAVAILABLE` con el mismo objeto en `details` (A-30)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"bff\": \"up\",\n  \"coreApi\": \"up\",\n  \"db\": \"up\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Token JWT de demo: se emite por `email` **o** `accountNumber` (exactamente uno), sin contraseña (A-13). Correr esta carpeta primero: guarda `token` y `tokenSeed`.",
+      "item": [
+        {
+          "name": "Issue token (cuenta de prueba 10004)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().accessToken);",
+                  "pm.environment.set('token', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"{{accountNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "token"
+              ]
+            },
+            "description": "Emite el token de la **cuenta de prueba 10004**, el que usan todas las requests de la colección (auth Bearer `{{token}}` a nivel colección). El script guarda `token`.\n\nTodas las órdenes de esta colección se crean para esta cuenta."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accountNumber\": \"{{accountNumber}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "token"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 3600\n}"
+            }
+          ]
+        },
+        {
+          "name": "Issue token (usuario de la semilla 10001, solo lectura)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenSeed', pm.response.json().accessToken);",
+                  "pm.environment.set('tokenSeed', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"{{seedAccountNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "token"
+              ]
+            },
+            "description": "Token del usuario 1 de la semilla, que tiene las órdenes de ejemplo del enunciado. Se guarda en `tokenSeed` y **solo lo usa** *Portfolio → Portfolio del usuario de la semilla*, que no escribe nada."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accountNumber\": \"{{seedAccountNumber}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "token"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 3600\n}"
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "El usuario detrás del token: `userId` sale del claim `sub`, nunca del body ni de la URL."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"userId\": 4,\n  \"accountNumber\": \"10004\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Token por un usuario inexistente (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('code UNAUTHORIZED', () => pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"99999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "token"
+              ]
+            },
+            "description": "Identificador desconocido → **401** `UNAUTHORIZED` \"Invalid credentials\" (no revela si existe)."
+          },
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accountNumber\": \"99999\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "token"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Invalid credentials\",\n  \"traceId\": \"1ae5f2b1-9cff-4834-b0c2-9cbf3d1e1c4d\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "Envío, cancelación y listado de órdenes. Una orden `REJECTED` es un resultado de negocio válido: responde **201** con `rejectionReason`. Los 4xx son input inválido y no se persisten.\n\nLas requests están ordenadas para correr de punta a punta: el CASH_IN inicial asegura fondos y las compras aseguran acciones para las ventas. Instrumentos: PAMP = 47, METR = 54.",
+      "item": [
+        {
+          "name": "CASH_IN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order FILLED', () => pm.expect(pm.response.json().order.status).to.eql('FILLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"side\": \"CASH_IN\",\n  \"amount\": \"100000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Ingreso de pesos: `amount` entero, se registra sobre el instrumento MONEDA (ARS) con `price` 1 y `size` = pesos (BR-07, A-24). Siempre `FILLED`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"side\": \"CASH_IN\",\n  \"amount\": \"100000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 22,\n    \"instrumentId\": 66,\n    \"ticker\": \"ARS\",\n    \"side\": \"CASH_IN\",\n    \"type\": \"MARKET\",\n    \"status\": \"FILLED\",\n    \"size\": 100000,\n    \"price\": \"1.00\",\n    \"datetime\": \"2026-12-01T18:10:31.298Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "MARKET BUY por cantidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order FILLED', () => pm.expect(pm.response.json().order.status).to.eql('FILLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Compra a mercado de 10 PAMP. Se ejecuta al `close` del último día de `marketdata` (BR-07) si `size · price ≤ cash disponible` (BR-09) → `FILLED`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 23,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"BUY\",\n    \"type\": \"MARKET\",\n    \"status\": \"FILLED\",\n    \"size\": 10,\n    \"price\": \"925.85\",\n    \"datetime\": \"2026-12-01T18:10:32.691Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "MARKET BUY por monto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order FILLED', () => pm.expect(pm.response.json().order.status).to.eql('FILLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"amount\": \"10000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Compra por monto en pesos: `size = floor(amount / price)`, sin fracciones (BR-08). 10 000 / 925.85 → 10 acciones."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"amount\": \"10000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 24,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"BUY\",\n    \"type\": \"MARKET\",\n    \"status\": \"FILLED\",\n    \"size\": 10,\n    \"price\": \"925.85\",\n    \"datetime\": \"2026-12-01T18:10:34.074Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "LIMIT BUY",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order NEW', () => pm.expect(pm.response.json().order.status).to.eql('NEW'));",
+                  "pm.collectionVariables.set('orderId', pm.response.json().order.id);",
+                  "pm.environment.set('orderId', pm.response.json().order.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"LIMIT\",\n  \"size\": 5,\n  \"price\": \"900.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Orden límite: queda `NEW` al precio pedido y **reserva** `size · price` del cash disponible hasta que se cancele (BR-02). El script guarda su id en `orderId` para la cancelación."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"LIMIT\",\n  \"size\": 5,\n  \"price\": \"900.00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 25,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"BUY\",\n    \"type\": \"LIMIT\",\n    \"status\": \"NEW\",\n    \"size\": 5,\n    \"price\": \"900.00\",\n    \"datetime\": \"2026-12-01T18:10:35.291Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "LIMIT SELL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order NEW', () => pm.expect(pm.response.json().order.status).to.eql('NEW'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"SELL\",\n  \"type\": \"LIMIT\",\n  \"size\": 5,\n  \"price\": \"1000.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Venta límite: queda `NEW` y **reserva** las acciones, que dejan de estar disponibles para otra venta (BR-03)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"SELL\",\n  \"type\": \"LIMIT\",\n  \"size\": 5,\n  \"price\": \"1000.00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 26,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"SELL\",\n    \"type\": \"LIMIT\",\n    \"status\": \"NEW\",\n    \"size\": 5,\n    \"price\": \"1000.00\",\n    \"datetime\": \"2026-12-01T18:10:36.499Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "MARKET SELL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order FILLED', () => pm.expect(pm.response.json().order.status).to.eql('FILLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"SELL\",\n  \"type\": \"MARKET\",\n  \"size\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Venta a mercado: requiere `size ≤ acciones disponibles` (tenencia menos lo reservado por ventas límite, BR-09) → `FILLED`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"SELL\",\n  \"type\": \"MARKET\",\n  \"size\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 27,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"SELL\",\n    \"type\": \"MARKET\",\n    \"status\": \"FILLED\",\n    \"size\": 5,\n    \"price\": \"925.85\",\n    \"datetime\": \"2026-12-01T18:10:37.879Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "CASH_OUT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order FILLED', () => pm.expect(pm.response.json().order.status).to.eql('FILLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"side\": \"CASH_OUT\",\n  \"amount\": \"1000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Retiro de pesos: `FILLED` si `amount ≤ cash disponible`; si no, `REJECTED` `INSUFFICIENT_FUNDS` (BR-09)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"side\": \"CASH_OUT\",\n  \"amount\": \"1000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 28,\n    \"instrumentId\": 66,\n    \"ticker\": \"ARS\",\n    \"side\": \"CASH_OUT\",\n    \"type\": \"MARKET\",\n    \"status\": \"FILLED\",\n    \"size\": 1000,\n    \"price\": \"1.00\",\n    \"datetime\": \"2026-12-01T18:10:39.084Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Rechazo por fondos insuficientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order REJECTED', () => pm.expect(pm.response.json().order.status).to.eql('REJECTED'));",
+                  "pm.test('rejectionReason INSUFFICIENT_FUNDS', () => pm.expect(pm.response.json().rejectionReason).to.eql('INSUFFICIENT_FUNDS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 54,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "1 000 000 METR a 229.50 supera el cash disponible → **201** `REJECTED` `INSUFFICIENT_FUNDS`. La orden se persiste como rechazada; no es un error HTTP."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 54,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 1000000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 29,\n    \"instrumentId\": 54,\n    \"ticker\": \"METR\",\n    \"side\": \"BUY\",\n    \"type\": \"MARKET\",\n    \"status\": \"REJECTED\",\n    \"size\": 1000000,\n    \"price\": \"229.50\",\n    \"datetime\": \"2026-12-01T18:10:40.458Z\"\n  },\n  \"rejectionReason\": \"INSUFFICIENT_FUNDS\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Rechazo por acciones insuficientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order REJECTED', () => pm.expect(pm.response.json().order.status).to.eql('REJECTED'));",
+                  "pm.test('rejectionReason INSUFFICIENT_SHARES', () => pm.expect(pm.response.json().rejectionReason).to.eql('INSUFFICIENT_SHARES'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"SELL\",\n  \"type\": \"MARKET\",\n  \"size\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Vender más PAMP de las disponibles → **201** `REJECTED` `INSUFFICIENT_SHARES`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"SELL\",\n  \"type\": \"MARKET\",\n  \"size\": 1000000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 30,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"SELL\",\n    \"type\": \"MARKET\",\n    \"status\": \"REJECTED\",\n    \"size\": 1000000,\n    \"price\": \"925.85\",\n    \"datetime\": \"2026-12-01T18:10:41.836Z\"\n  },\n  \"rejectionReason\": \"INSUFFICIENT_SHARES\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Rechazo por monto menor a una acción",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('order REJECTED', () => pm.expect(pm.response.json().order.status).to.eql('REJECTED'));",
+                  "pm.test('rejectionReason AMOUNT_TOO_LOW', () => pm.expect(pm.response.json().rejectionReason).to.eql('AMOUNT_TOO_LOW'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"amount\": \"100\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "100 / 925.85 = 0.1 → 0 acciones → **201** `REJECTED` `AMOUNT_TOO_LOW`, persistida con `size` 0 (BR-08)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"amount\": \"100\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 31,\n    \"instrumentId\": 47,\n    \"ticker\": \"PAMP\",\n    \"side\": \"BUY\",\n    \"type\": \"MARKET\",\n    \"status\": \"REJECTED\",\n    \"size\": 0,\n    \"price\": \"925.85\",\n    \"datetime\": \"2026-12-01T18:10:43.213Z\"\n  },\n  \"rejectionReason\": \"AMOUNT_TOO_LOW\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "LIMIT sin precio (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"LIMIT\",\n  \"size\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Input inválido → **400** `VALIDATION_ERROR` con el campo en `details`, y no se persiste (BR-10). Otros casos: `size` y `amount` juntos, MARKET con `price`, decimales en CASH_*, BUY sobre MONEDA."
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"LIMIT\",\n  \"size\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Request validation failed\",\n  \"details\": [\n    {\n      \"field\": \"order\",\n      \"messages\": [\n        \"price is required for LIMIT orders\"\n      ]\n    }\n  ],\n  \"traceId\": \"6924576b-108b-41fc-9452-1a39ecc4e5a1\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Instrumento inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('code INSTRUMENT_NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('INSTRUMENT_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 99999,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "→ **404** `INSTRUMENT_NOT_FOUND`, sin persistir."
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 99999,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 404,\n  \"code\": \"INSTRUMENT_NOT_FOUND\",\n  \"message\": \"Instrument 99999 not found\",\n  \"details\": {\n    \"instrumentId\": 99999\n  },\n  \"traceId\": \"028e0858-d638-4891-a48c-83ab88ec4ed3\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('code UNAUTHORIZED', () => pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Sin `Authorization` → **401** `UNAUTHORIZED`. Todas las rutas salvo `/health` y `/auth/token` piden Bearer."
+          },
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"instrumentId\": 47,\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"size\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Missing or invalid bearer token\",\n  \"traceId\": \"98cd6aac-8a0a-4cbf-b188-93a105931fa3\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancelar orden NEW",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('order CANCELLED', () => pm.expect(pm.response.json().order.status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancela la LIMIT BUY creada arriba (`{{orderId}}`): `NEW` → `CANCELLED` y libera su reserva de cash (BR-11)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"order\": {\n    \"id\": 25,\n    \"instrumentId\": 47,\n    \"ticker\": null,\n    \"side\": \"BUY\",\n    \"type\": \"LIMIT\",\n    \"status\": \"CANCELLED\",\n    \"size\": 5,\n    \"price\": \"900.00\",\n    \"datetime\": \"2026-12-01T18:10:35.291Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancelar otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('code ORDER_NOT_CANCELLABLE', () => pm.expect(pm.response.json().code).to.eql('ORDER_NOT_CANCELLABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            },
+            "description": "Solo se cancelan órdenes `NEW` → **409** `ORDER_NOT_CANCELLABLE` con el estado actual en `details`."
+          },
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 409,\n  \"code\": \"ORDER_NOT_CANCELLABLE\",\n  \"message\": \"Order 25 is CANCELLED; only NEW orders can be cancelled\",\n  \"details\": {\n    \"orderId\": 25,\n    \"status\": \"CANCELLED\"\n  },\n  \"traceId\": \"1b4bd97a-7d06-4bda-8441-a0701e2dcffc\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancelar orden de otro usuario (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('code ORDER_NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/5/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "5",
+                "cancel"
+              ]
+            },
+            "description": "La orden 5 existe y es del usuario 1. Para la cuenta 10004 responde **404** `ORDER_NOT_FOUND`, igual que una inexistente: no revela su existencia. No modifica nada."
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/5/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "5",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 404,\n  \"code\": \"ORDER_NOT_FOUND\",\n  \"message\": \"Order 5 not found\",\n  \"details\": {\n    \"orderId\": 5\n  },\n  \"traceId\": \"27ab04ad-b21a-4dc3-afcf-3848bde9c3fb\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Listar mis órdenes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Órdenes del usuario del token, de la más nueva a la más vieja."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 31,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 0,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-12-01T18:10:43.213Z\"\n    },\n    {\n      \"id\": 30,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"SELL\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 1000000,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-12-01T18:10:41.836Z\"\n    },\n    {\n      \"id\": 29,\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 1000000,\n      \"price\": \"229.50\",\n      \"datetime\": \"2026-12-01T18:10:40.458Z\"\n    },\n    {\n      \"id\": 28,\n      \"instrumentId\": 66,\n      \"ticker\": \"ARS\",\n      \"side\": \"CASH_OUT\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 1000,\n      \"price\": \"1.00\",\n      \"datetime\": \"2026-12-01T18:10:39.084Z\"\n    },\n    {\n      \"id\": 27,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"SELL\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 5,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-12-01T18:10:37.879Z\"\n    },\n    {\n      \"id\": 26,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"SELL\",\n      \"type\": \"LIMIT\",\n      \"status\": \"NEW\",\n      \"size\": 5,\n      \"price\": \"1000.00\",\n      \"datetime\": \"2026-12-01T18:10:36.499Z\"\n    },\n    {\n      \"id\": 25,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"LIMIT\",\n      \"status\": \"CANCELLED\",\n      \"size\": 5,\n      \"price\": \"900.00\",\n      \"datetime\": \"2026-12-01T18:10:35.291Z\"\n    },\n    {\n      \"id\": 24,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 10,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-12-01T18:10:34.074Z\"\n    },\n    {\n      \"id\": 23,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 10,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-12-01T18:10:32.691Z\"\n    },\n    {\n      \"id\": 22,\n      \"instrumentId\": 66,\n      \"ticker\": \"ARS\",\n      \"side\": \"CASH_IN\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 100000,\n      \"price\": \"1.00\",\n      \"datetime\": \"2026-12-01T18:10:31.298Z\"\n    },\n    {\n      \"id\": 21,\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 1000,\n      \"price\": \"229.50\",\n      \"datetime\": \"2026-12-01T00:29:27.458Z\"\n    },\n    {\n      \"id\": 20,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"LIMIT\",\n      \"status\": \"CANCELLED\",\n      \"size\": 1,\n      \"price\": \"100.00\",\n      \"datetime\": \"2026-12-01T00:29:24.892Z\"\n    },\n    {\n      \"id\": 19,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 1,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-12-01T00:29:23.631Z\"\n    },\n    {\n      \"id\": 18,\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 18,\n      \"price\": \"229.50\",\n      \"datetime\": \"2026-11-30T20:34:32.594Z\"\n    },\n    {\n      \"id\": 17,\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 18,\n      \"price\": \"229.50\",\n      \"datetime\": \"2026-11-30T20:34:31.510Z\"\n    },\n    {\n      \"id\": 16,\n      \"instrumentId\": 3,\n      \"ticker\": \"PGR\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 1,\n      \"price\": null,\n      \"datetime\": \"2026-11-30T20:34:30.095Z\"\n    },\n    {\n      \"id\": 15,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"REJECTED\",\n      \"size\": 100,\n      \"price\": \"925.85\",\n      \"datetime\": \"2026-11-30T20:34:28.661Z\"\n    },\n    {\n      \"id\": 14,\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"side\": \"BUY\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 10,\n      \"price\": \"229.50\",\n      \"datetime\": \"2026-11-30T20:34:27.239Z\"\n    },\n    {\n      \"id\": 13,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"BUY\",\n      \"type\": \"LIMIT\",\n      \"status\": \"CANCELLED\",\n      \"size\": 5,\n      \"price\": \"900.00\",\n      \"datetime\": \"2026-11-30T20:34:25.096Z\"\n    },\n    {\n      \"id\": 12,\n      \"instrumentId\": 66,\n      \"ticker\": \"ARS\",\n      \"side\": \"CASH_IN\",\n      \"type\": \"MARKET\",\n      \"status\": \"FILLED\",\n      \"size\": 10000,\n      \"price\": \"1.00\",\n      \"datetime\": \"2026-11-30T20:34:23.839Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Listar mis órdenes NEW",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?status=NEW",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "NEW"
+                }
+              ]
+            },
+            "description": "Filtro por `status` (`NEW | FILLED | REJECTED | CANCELLED`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders?status=NEW",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "NEW"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 26,\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"side\": \"SELL\",\n      \"type\": \"LIMIT\",\n      \"status\": \"NEW\",\n      \"size\": 5,\n      \"price\": \"1000.00\",\n      \"datetime\": \"2026-12-01T18:10:36.499Z\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "description": "Valor total de la cuenta, pesos disponibles y posiciones con su rendimiento.",
+      "item": [
+        {
+          "name": "Mi portfolio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portfolio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portfolio"
+              ]
+            },
+            "description": "Portfolio de la cuenta de prueba (cambia con cada corrida de la colección).\n\n- `availableCash` = cash neto − reservado por LIMIT BUY `NEW` (BR-02).\n- `totalAccountValue` = cash neto + Σ `quantity · lastPrice` (BR-06).\n- Por posición: `averageCost` ponderado (BR-04), `totalReturnPct` y `dailyReturnPct` (BR-05)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/portfolio",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "portfolio"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"accountNumber\": \"10004\",\n  \"totalAccountValue\": \"109000.00\",\n  \"availableCash\": \"87760.40\",\n  \"reservedCash\": \"0.00\",\n  \"positions\": [\n    {\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"name\": \"MetroGAS S.A.\",\n      \"quantity\": 28,\n      \"lastPrice\": \"229.50\",\n      \"marketValue\": \"6426.00\",\n      \"averageCost\": \"229.50\",\n      \"totalReturnPct\": \"0.00\",\n      \"dailyReturnPct\": \"-1.08\"\n    },\n    {\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"name\": \"Pampa Holding S.A.\",\n      \"quantity\": 16,\n      \"lastPrice\": \"925.85\",\n      \"marketValue\": \"14813.60\",\n      \"averageCost\": \"925.85\",\n      \"totalReturnPct\": \"0.00\",\n      \"dailyReturnPct\": \"0.44\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Portfolio del usuario de la semilla (solo lectura)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('BR-06: total 904784.00', () => pm.expect(pm.response.json().totalAccountValue).to.eql('904784.00'));",
+                  "pm.test('BR-02: available 627500.00', () => pm.expect(pm.response.json().availableCash).to.eql('627500.00'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSeed}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/portfolio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portfolio"
+              ]
+            },
+            "description": "Usa `{{tokenSeed}}`. El ejemplo numérico del análisis (`.claude/discovery/03-business-rules.md`):\n\n- cash neto 753 000, reservado 125 500 → disponible **627 500.00**\n- PAMP 40 · 925.85 + METR 500 · 229.50 → total **904 784.00**\n- PAMP −0.45 % / +0.44 %, METR −8.20 % / −1.08 %\n- BMA queda en −10 por los datos de la semilla y se excluye (A-03)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenSeed}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/portfolio",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "portfolio"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"accountNumber\": \"10001\",\n  \"totalAccountValue\": \"904784.00\",\n  \"availableCash\": \"627500.00\",\n  \"reservedCash\": \"125500.00\",\n  \"positions\": [\n    {\n      \"instrumentId\": 54,\n      \"ticker\": \"METR\",\n      \"name\": \"MetroGAS S.A.\",\n      \"quantity\": 500,\n      \"lastPrice\": \"229.50\",\n      \"marketValue\": \"114750.00\",\n      \"averageCost\": \"250.00\",\n      \"totalReturnPct\": \"-8.20\",\n      \"dailyReturnPct\": \"-1.08\"\n    },\n    {\n      \"instrumentId\": 47,\n      \"ticker\": \"PAMP\",\n      \"name\": \"Pampa Holding S.A.\",\n      \"quantity\": 40,\n      \"lastPrice\": \"925.85\",\n      \"marketValue\": \"37034.00\",\n      \"averageCost\": \"930.00\",\n      \"totalReturnPct\": \"-0.45\",\n      \"dailyReturnPct\": \"0.44\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Instruments",
+      "description": "Búsqueda de activos con último precio y rendimiento diario. Excluye la moneda (ARS). Paginada con `limit` (≤ 100, default 20) y `offset`.",
+      "item": [
+        {
+          "name": "Buscar por texto libre (q)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instruments?q=pampa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instruments"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "pampa"
+                }
+              ]
+            },
+            "description": "`q` busca en ticker **o** nombre, sin distinguir mayúsculas (BR-12)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/instruments?q=pampa",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "instruments"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "pampa"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 47,\n      \"ticker\": \"PAMP\",\n      \"name\": \"Pampa Holding S.A.\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"925.85\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"0.44\"\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 20,\n  \"offset\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar por ticker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instruments?ticker=PAMP",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instruments"
+              ],
+              "query": [
+                {
+                  "key": "ticker",
+                  "value": "PAMP"
+                }
+              ]
+            },
+            "description": "Coincidencia parcial sobre el ticker; el ticker exacto va primero."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/instruments?ticker=PAMP",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "instruments"
+                  ],
+                  "query": [
+                    {
+                      "key": "ticker",
+                      "value": "PAMP"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 47,\n      \"ticker\": \"PAMP\",\n      \"name\": \"Pampa Holding S.A.\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"925.85\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"0.44\"\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 20,\n  \"offset\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar por nombre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instruments?name=banco",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instruments"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "banco"
+                }
+              ]
+            },
+            "description": "Coincidencia parcial sobre el nombre."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/instruments?name=banco",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "instruments"
+                  ],
+                  "query": [
+                    {
+                      "key": "name",
+                      "value": "banco"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 22,\n      \"ticker\": \"BBAR\",\n      \"name\": \"Banco Frances\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"1038.10\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"-0.87\"\n    },\n    {\n      \"id\": 28,\n      \"ticker\": \"BHIP\",\n      \"name\": \"Banco Hipotecario S.A.\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"33.40\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"-3.47\"\n    },\n    {\n      \"id\": 31,\n      \"ticker\": \"BMA\",\n      \"name\": \"Banco Macro S.A.\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"1502.80\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"-1.15\"\n    },\n    {\n      \"id\": 19,\n      \"ticker\": \"BPAT\",\n      \"name\": \"Banco Patagonia\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"279.00\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"-3.46\"\n    }\n  ],\n  \"total\": 4,\n  \"limit\": 20,\n  \"offset\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar por ticker y nombre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instruments?ticker=pat&name=banco",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instruments"
+              ],
+              "query": [
+                {
+                  "key": "ticker",
+                  "value": "pat"
+                },
+                {
+                  "key": "name",
+                  "value": "banco"
+                }
+              ]
+            },
+            "description": "`ticker` y `name` juntos se combinan con AND: \"pat\" solo matchea BPAT y PATA; solo BPAT es un banco."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/instruments?ticker=pat&name=banco",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "instruments"
+                  ],
+                  "query": [
+                    {
+                      "key": "ticker",
+                      "value": "pat"
+                    },
+                    {
+                      "key": "name",
+                      "value": "banco"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 19,\n      \"ticker\": \"BPAT\",\n      \"name\": \"Banco Patagonia\",\n      \"type\": \"ACCIONES\",\n      \"lastPrice\": \"279.00\",\n      \"priceDate\": \"2023-07-14\",\n      \"dailyReturnPct\": \"-3.46\"\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 20,\n  \"offset\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar sin criterio (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instruments?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instruments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Hace falta al menos uno de `q`, `ticker` o `name` → **400**."
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/instruments?limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "instruments"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Request validation failed\",\n  \"details\": [\n    {\n      \"field\": \"criteria\",\n      \"messages\": [\n        \"at least one of q, ticker, name is required\"\n      ]\n    }\n  ],\n  \"traceId\": \"ce5e1c8c-7474-4c7d-92be-aa94013a5e8e\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
