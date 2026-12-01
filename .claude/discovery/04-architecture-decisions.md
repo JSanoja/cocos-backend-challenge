@@ -47,6 +47,8 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
 
 - **Decisión**: `@nestjs/jwt` + `passport-jwt`, guard global, `@Public()`. Token emitido por email o accountNumber de un usuario existente.
 - **Consecuencias**: el dominio nunca ve tokens, solo `userId` confiable. El endpoint es un **atajo de demo**: cualquiera que sepa un email obtiene un token. En producción: IdP OIDC o credenciales con hash, rate limit, refresh tokens, `aud`/`iss`.
+- **Implementado en WU-06**: HS256 fijo al firmar **y** al verificar (`algorithms: ['HS256']`: un token `alg: none` o con otro algoritmo se rechaza); `JWT_SECRET` ≥ 32 caracteres validado con Zod al arrancar; claims mínimos `sub` + `acc` (sin email); 401 con el formato de error estándar (`Token expired` / `Missing or invalid bearer token`). Versión 11 de `@nestjs/jwt`, `@nestjs/passport` y `@nestjs/swagger`: la 12 es ESM-only (ADR-013).
+- **Infra HTTP adelantada de WU-07** (acordado al iniciar WU-06): `traceId` por request (header `x-trace-id`), `HttpExceptionFilter` global con `{ statusCode, code, message, details?, traceId }`, `ValidationPipe` global y `/docs` mínimo con esquema `bearer`. WU-07 suma el mapeo RPC→HTTP completo y el `CoreApiClient`.
 
 ## ADR-008 — No modificar el esquema; índices como propuesta
 

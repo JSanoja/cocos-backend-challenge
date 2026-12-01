@@ -30,3 +30,6 @@ Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
 | A-24 | CASH_IN / CASH_OUT: solo `amount` entero (con `size` → 400), `type` ausente o MARKET, `instrumentId` se ignora (RFC §5.1) | confirmado | A-06, WU-04 |
 | A-25 | Posición sobre un instrumento sin `marketdata` (ej. PGR): se lista con `lastPrice`, `marketValue`, `totalReturnPct` y `dailyReturnPct` en `null` y **no suma** al `totalAccountValue` (no hay precio para valuarla) | confirmado | A-04, A-19, WU-05 |
 | A-26 | Las posiciones del portfolio se ordenan por ticker ascendente (determinista); el portfolio no expone `availableQuantity` (RFC §6.1) | confirmado | WU-05 |
+| A-27 | `/auth/token`: el email se compara sin mayúsculas y sin espacios alrededor; `accountNumber` exacto (recortado). Sin UNIQUE en `users`, ante duplicados gana el id menor | confirmado | ADR-007, WU-06 |
+| A-28 | `JWT_EXPIRES_IN` acepta `<n>` segundos o `<n>s/m/h/d`, entre 60 s y 7 días; `expiresIn` de la respuesta va en segundos | confirmado | WU-06 |
+| A-29 | `POST /auth/token` responde **200** (emite un token, no crea un recurso); usuario inexistente → 401 genérico `Invalid credentials`. Claims: `sub` (userId como string) y `acc` (accountNumber); sin email en el token. Se agrega `GET /auth/me` (protegido) para verificar el token | confirmado | ADR-007, WU-06 |
