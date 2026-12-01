@@ -211,6 +211,54 @@ describe('GetPortfolioUseCase', () => {
     });
   });
 
+  it('should use weighted average cost for total return (BR-04, BR-05)', async () => {
+    orders.seed(
+      aCashIn(OTHER_USER, 100_000),
+      anOrder({ userId: OTHER_USER, instrumentId: PAMP.id, side: 'BUY', size: 10, price: '800.00' }),
+      anOrder({ userId: OTHER_USER, instrumentId: PAMP.id, side: 'BUY', size: 30, price: '900.00' }),
+      anOrder({ userId: OTHER_USER, instrumentId: PAMP.id, side: 'SELL', size: 20, price: '950.00' }),
+    );
+
+    const portfolio = await portfolioOf(OTHER_USER);
+
+    // avg = (10 · 800 + 30 · 900) / 40 = 875, unchanged by the SELL; (925.85 − 875) / 875 = 5.81 %.
+    // A plain average of the prices (850) would give 8.92 %.
+    expect(portfolio.positions).toEqual([
+      expect.objectContaining({
+        ticker: 'PAMP',
+        quantity: 20,
+        averageCost: '875.00',
+        marketValue: '18517.00',
+        totalReturnPct: '5.81',
+      }),
+    ]);
+    // 100 000 − 8 000 − 27 000 + 19 000 = 84 000 cash, + 18 517.
+    expect(portfolio.totalAccountValue).toBe('102517.00');
+  });
+
+  it('should leave out and report a holding on an instrument missing from the catalog', async () => {
+    const UNKNOWN_INSTRUMENT = 9999;
+    orders.seed(
+      aCashIn(OTHER_USER, 1_000),
+      anOrder({
+        userId: OTHER_USER,
+        instrumentId: UNKNOWN_INSTRUMENT,
+        side: 'BUY',
+        size: 5,
+        price: '10.00',
+      }),
+    );
+
+    const { valuation } = await useCase.execute({ userId: OTHER_USER });
+
+    expect(valuation.positions).toEqual([]);
+    expect(valuation.excluded).toEqual([
+      { instrumentId: UNKNOWN_INSTRUMENT, quantity: 5, reason: 'UNKNOWN_INSTRUMENT' },
+    ]);
+    // The money paid is still gone from cash: 1 000 − 50.
+    expect(valuation.netCash.toFixed(2)).toBe('950.00');
+  });
+
   it('should fail with USER_NOT_FOUND for a user that does not exist', async () => {
     await expect(useCase.execute({ userId: 99 })).rejects.toMatchObject({
       constructor: DomainError,

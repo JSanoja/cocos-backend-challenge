@@ -1,3 +1,4 @@
+import { anOrder } from '../../../../test/builders/order.builder';
 import { InMemoryInstrumentRepository } from '../../../../test/fakes/in-memory-instrument.repository';
 import { InMemoryOrderRepository } from '../../../../test/fakes/in-memory-order.repository';
 import { SEED_INSTRUMENTS } from '../../../../test/fixtures/instruments';
@@ -26,6 +27,18 @@ describe('ListOrdersUseCase (Q-11)', () => {
 
   it('should not show orders of other users', async () => {
     expect(await useCase.execute({ userId: EMPTY_USER })).toEqual([]);
+  });
+
+  it('should still list an order whose instrument is no longer in the catalog, without it', async () => {
+    const orphan = anOrder({ id: 50, userId: EMPTY_USER, instrumentId: 9999, side: 'BUY' });
+    const withOrphan = new ListOrdersUseCase(
+      new InMemoryOrderRepository().seed(orphan),
+      new InMemoryInstrumentRepository(SEED_INSTRUMENTS),
+    );
+
+    expect(await withOrphan.execute({ userId: EMPTY_USER })).toEqual([
+      { order: orphan, instrument: null },
+    ]);
   });
 
   it('should reject an unknown status', async () => {
