@@ -1,6 +1,6 @@
 # 04 — Architecture Decision Records
 
-Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `aceptado` (2026-11-29, junto con RFC-001; ADR-012 cerrado en WU-10). ADR-005 y ADR-008 revisados en WU-02 contra el esquema real (2026-11-30).
+Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `aceptado` (2026-11-29, junto con RFC-001; ADR-012 cerrado en WU-10; ADR-019 en WU-11). ADR-005 y ADR-008 revisados en WU-02 contra el esquema real (2026-11-30).
 
 ---
 
@@ -142,3 +142,15 @@ Formato corto: Contexto · Decisión · Alternativas · Consecuencias. Estado: `
   - Además: outbox/eventos si otra parte necesita enterarse de las órdenes, cache de marketdata, trazas distribuidas (OpenTelemetry), CI con build/lint/test.
 - **Alternativas**: implementar R-1/R-7 ahora (código que en local no cambia nada y agrega configuración).
 - **Consecuencias**: el README y `DEFENSA.md` los listan como limitaciones conocidas; nada de esto afecta la demo local.
+
+## ADR-019 — Delivery con Docker: un Dockerfile, dos imágenes, compose sin secretos en la imagen (WU-11)
+
+- **Contexto**: para entregar la demo sin pedir Node 26 ni dos terminales. La base sigue siendo Neon (de Cocos): no se agrega un Postgres local ni migraciones (golden rule 9).
+- **Decisión** (2026-12-02):
+  - `Dockerfile` multi-stage sobre `node:26-alpine`: `build` (npm ci + `nest build`), `deps` (`npm ci --omit=dev`; webpack deja `node_modules` externos) y dos targets finales, `core-api` y `bff`, con `NODE_ENV=production` y usuario `node`.
+  - **Sin `.env` en la imagen**: `.dockerignore` excluye `.env*`. `docker-compose.yml` interpola desde el `.env` local y le pasa a cada servicio **solo** las variables que valida: el BFF nunca recibe `DATABASE_URL`. Funciona sin cambiar código porque `ConfigModule.forRoot` valida `{ ...archivo, ...process.env }` (el entorno gana) y un `.env` ausente no es error.
+  - **Límite de confianza (ADR-018)**: core-api escucha en `0.0.0.0` *dentro* del contenedor, pero su puerto no se publica (`expose`, no `ports`): solo lo alcanza el BFF por la red de compose. El único puerto publicado es `BFF_PORT`.
+  - Healthchecks: core-api, conexión TCP con `node -e`; BFF, `wget /health`. El BFF arranca cuando core-api está healthy.
+  - CI construye ambos targets (`docker build --target …`) para que el Dockerfile no se rompa en silencio.
+- **Alternativas**: una imagen con los dos procesos (pm2 o script): menos archivos, pero mezcla responsabilidades y rompe el límite de confianza; `env_file: .env` en ambos servicios: más corto, pero le entrega el connection string al BFF.
+- **Consecuencias**: + `docker compose up --build` levanta todo con un comando; + imagen sin toolchain ni secretos. − `npm run start:dev:*` sigue siendo el camino de desarrollo (sin hot reload en Docker).

@@ -17,6 +17,7 @@ Una **work unit (WU)** es la unidad mínima de trabajo que se puede verificar y 
 | [WU-08](WU-08-functional-tests.md) | Tests funcionales (cierre de cobertura) | done |
 | [WU-09](WU-09-postman-docs.md) | Postman + Swagger | done |
 | [WU-10](WU-10-final-review.md) | README, DEFENSA, revisión crítica | done |
+| [WU-11](WU-11-docker.md) | Docker (delivery) | done |
 
 ## Ciclo de vida
 

@@ -35,3 +35,4 @@ Estado: `propuesto` (pendiente de tu OK) · `confirmado` · `descartado`.
 | A-29 | `POST /auth/token` responde **200** (emite un token, no crea un recurso); usuario inexistente → 401 genérico `Invalid credentials`. Claims: `sub` (userId como string) y `acc` (accountNumber); sin email en el token. Se agrega `GET /auth/me` (protegido) para verificar el token | confirmado | ADR-007, WU-06 |
 | A-30 | `GET /health` responde 503 (formato estándar, estado en `details`) si core-api **o** la base están caídos; si core-api no responde, `db` se informa `down` | confirmado | RFC §5, WU-07 |
 | A-31 | `:id` de `PATCH /orders/:id/cancel` debe ser entero positivo ≤ 2 147 483 647; si no → 400 sin llamar a core-api | confirmado | WU-07 |
+| A-32 | Quien evalúa tiene Docker con Compose v2 (`docker compose`) y su propio `.env`; la imagen base es `node:26-alpine` (misma major que `.nvmrc`) | supuesto | ADR-019, WU-11 |
