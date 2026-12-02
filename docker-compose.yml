@@ -1,0 +1,56 @@
+# docker compose up --build  →  BFF on http://localhost:${BFF_PORT:-3000}
+#
+# Values are interpolated from the local .env (Compose reads it automatically);
+# the file itself is never copied into an image. Each service receives only the
+# variables it validates: the BFF never sees DATABASE_URL (ADR-019).
+
+services:
+  core-api:
+    build:
+      context: .
+      target: core-api
+    image: cocos-challenge/core-api
+    environment:
+      NODE_ENV: production
+      # Listens on every interface of the container, but no port is published:
+      # only services on this compose network (the BFF) can reach it (ADR-018).
+      CORE_API_HOST: 0.0.0.0
+      CORE_API_PORT: ${CORE_API_PORT:-4001}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in .env}
+      DB_SSL: ${DB_SSL:-false}
+    expose:
+      - ${CORE_API_PORT:-4001}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('net').connect(+process.env.CORE_API_PORT,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  bff:
+    build:
+      context: .
+      target: bff
+    image: cocos-challenge/bff
+    depends_on:
+      core-api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      BFF_PORT: ${BFF_PORT:-3000}
+      CORE_API_HOST: core-api
+      CORE_API_PORT: ${CORE_API_PORT:-4001}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+    ports:
+      - ${BFF_PORT:-3000}:${BFF_PORT:-3000}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$$BFF_PORT/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped

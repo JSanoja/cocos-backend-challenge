@@ -10,7 +10,7 @@ It is built as two NestJS apps in one monorepo: an HTTP **BFF** and a TCP **core
 
 ## Contents
 
-- [Quick start](#quick-start)
+- [Getting started](#getting-started) (locally with Node or with Docker)
 - [Environment variables](#environment-variables)
 - [Architecture](#architecture)
 - [API](#api)
@@ -23,24 +23,57 @@ It is built as two NestJS apps in one monorepo: an HTTP **BFF** and a TCP **core
 
 ---
 
-## Quick start
+## Getting started
 
-Requirements: **Node 26** (`.nvmrc`) and npm. The database already exists; there are no migrations to run.
+The database already exists (PostgreSQL on Neon); there are no migrations to run. There are two ways to run the stack: **locally with Node** or **with Docker**. Both use the same `.env` and expose the same API on `http://localhost:3000`.
+
+### 1. Configure the environment (both options)
+
+```bash
+cp .env.example .env        # then fill in DATABASE_URL and JWT_SECRET
+```
+
+See [Environment variables](#environment-variables) for every variable. `.env` is git-ignored and never copied into a Docker image.
+
+### 2a. Option A: run locally with Node
+
+Requirements: **Node 26** (`.nvmrc`) and npm.
 
 ```bash
 nvm use
 npm install
-cp .env.example .env        # then fill in DATABASE_URL and JWT_SECRET
 ```
 
-Run each app in its own terminal:
+Run each app in its own terminal (core-api first):
 
 ```bash
 npm run start:dev:core      # core-api: TCP microservice (CORE_API_HOST:CORE_API_PORT)
 npm run start:dev:bff       # BFF: HTTP on BFF_PORT (3000 by default)
 ```
 
-Then check the stack:
+Both run in watch mode, so this is the option for development. Stop them with `Ctrl+C`.
+
+### 2b. Option B: run with Docker
+
+Requirements: Docker with Compose v2. Node is not needed.
+
+```bash
+docker compose up --build   # builds both images and starts core-api, then the BFF
+```
+
+| Command | What it does |
+|---|---|
+| `docker compose up --build -d` | Same, in the background |
+| `docker compose ps` | Shows both services and their health |
+| `docker compose logs -f bff core-api` | Follows the logs |
+| `docker compose down` | Stops and removes the containers |
+
+- One `Dockerfile`, two images (`--target core-api`, `--target bff`): production dependencies only, non-root user, no `.env` inside the image.
+- Compose reads the local `.env` and hands each service only the variables it validates. The BFF never receives `DATABASE_URL`. If `DATABASE_URL` or `JWT_SECRET` is missing, Compose stops with an error before starting anything.
+- core-api listens inside the compose network and publishes no port: only the BFF can reach it. The BFF starts once core-api is healthy. `CORE_API_HOST` from `.env` is ignored here; Compose sets it per service.
+- Images are not rebuilt on code changes: run `docker compose up --build` again. Details in [ADR-019](.claude/discovery/04-architecture-decisions.md).
+
+### 3. Try it (both options)
 
 ```bash
 curl localhost:3000/health                       # {"bff":"up","coreApi":"up","db":"up"}
@@ -55,6 +88,10 @@ TOKEN=$(curl -s -X POST localhost:3000/auth/token \
 
 curl -H "Authorization: Bearer $TOKEN" localhost:3000/portfolio
 ```
+
+Or import the [Postman collection](#postman-and-swagger).
+
+### npm scripts
 
 | Script | What it does |
 |---|---|
@@ -73,7 +110,7 @@ Both apps validate their environment with Zod at startup and fail fast. Error me
 | Variable | Used by | Description |
 |---|---|---|
 | `NODE_ENV` | both | `development` / `production` / `test` |
-| `CORE_API_HOST` | both | Host core-api listens on and the BFF connects to. Keep it on loopback (see [limitations](#known-limitations-and-production-improvements)). |
+| `CORE_API_HOST` | both | Host core-api listens on and the BFF connects to. Keep it on loopback (see [limitations](#known-limitations-and-production-improvements)); Docker Compose overrides it per service. |
 | `CORE_API_PORT` | both | core-api TCP port |
 | `BFF_PORT` | BFF | HTTP port (`3000`) |
 | `DATABASE_URL` | core-api only | `postgres://` / `postgresql://` connection string. The BFF never receives it. |
